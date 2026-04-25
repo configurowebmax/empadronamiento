@@ -1,0 +1,3574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Empadronamiento Municipal</title>
+<style>
+:root {
+  --emerald-50:#ecfdf5;--emerald-100:#d1fae5;--emerald-200:#a7f3d0;--emerald-300:#6ee7b7;
+  --emerald-400:#34d399;--emerald-500:#10b981;--emerald-600:#059669;--emerald-700:#047857;
+  --emerald-800:#065f46;--emerald-900:#064e3b;
+  --gray-50:#f9fafb;--gray-100:#f3f4f6;--gray-200:#e5e7eb;--gray-300:#d1d5db;
+  --gray-400:#9ca3af;--gray-500:#6b7280;--gray-600:#4b5563;--gray-700:#374151;
+  --gray-800:#1f2937;--gray-900:#111827;
+  --amber-400:#fbbf24;--amber-500:#f59e0b;--amber-600:#d97706;
+  --red-400:#f87171;--red-500:#ef4444;--red-600:#dc2626;
+  --blue-500:#3b82f6;--blue-600:#2563eb;
+  --shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -1px rgba(0,0,0,.06);
+  --shadow-lg:0 10px 15px -3px rgba(0,0,0,.1),0 4px 6px -2px rgba(0,0,0,.05);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#f0fdf4;color:var(--gray-800);line-height:1.5;min-height:100vh}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:inherit}
+input,select,textarea{font-family:inherit;font-size:14px}
+
+/* LOGIN */
+.login-wrapper{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--emerald-800),var(--emerald-600),var(--emerald-700));padding:20px}
+.login-card{background:#fff;border-radius:16px;padding:48px 40px;width:100%;max-width:420px;box-shadow:var(--shadow-lg)}
+.login-card .logo{text-align:center;margin-bottom:32px}
+.login-card .logo-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--emerald-500),var(--emerald-700));border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:32px;color:#fff;margin-bottom:12px}
+.login-card h1{font-size:22px;color:var(--emerald-900);font-weight:700}
+.login-card p.sub{font-size:14px;color:var(--gray-500);margin-top:4px}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:13px;font-weight:600;color:var(--gray-700);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 14px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:14px;transition:border-color .2s,box-shadow .2s;background:#fff;color:var(--gray-800)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--emerald-500);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border:none;border-radius:8px;font-size:14px;font-weight:600;transition:all .2s}
+.btn-primary{background:var(--emerald-600);color:#fff}.btn-primary:hover{background:var(--emerald-700)}
+.btn-secondary{background:var(--gray-100);color:var(--gray-700);border:1px solid var(--gray-300)}.btn-secondary:hover{background:var(--gray-200)}
+.btn-danger{background:var(--red-500);color:#fff}.btn-danger:hover{background:var(--red-600)}
+.btn-sm{padding:6px 14px;font-size:13px;border-radius:6px}
+.btn-block{width:100%}
+
+/* LAYOUT */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:linear-gradient(180deg,var(--emerald-900),var(--emerald-800));color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:40;transition:transform .3s}
+.sidebar.collapsed{transform:translateX(-260px)}
+.sidebar-header{padding:20px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:12px}
+.sidebar-header .s-logo{width:40px;height:40px;background:rgba(255,255,255,.15);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.sidebar-header .s-title{font-size:15px;font-weight:700;line-height:1.3}
+.sidebar-header .s-sub{font-size:11px;opacity:.7}
+.sidebar-nav{flex:1;padding:12px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:8px;color:rgba(255,255,255,.75);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
+.nav-item .nav-icon{width:20px;text-align:center;font-size:16px;flex-shrink:0}
+.sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,.1)}
+.sidebar-footer .user-info{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sidebar-footer .user-avatar{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.sidebar-footer .user-name{font-size:13px;font-weight:600}
+.sidebar-footer .user-role{font-size:11px;opacity:.6}
+.main-content{flex:1;margin-left:260px;transition:margin-left .3s}
+.main-content.expanded{margin-left:0}
+
+/* TOP BAR */
+.topbar{background:#fff;border-bottom:1px solid var(--gray-200);padding:12px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:30}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.hamburger{display:none;background:none;border:none;font-size:24px;color:var(--gray-600);padding:4px}
+.topbar-title{font-size:18px;font-weight:700;color:var(--emerald-900)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.page-content{padding:24px;max-width:1400px}
+
+/* CARDS */
+.card{background:#fff;border-radius:12px;box-shadow:var(--shadow);border:1px solid var(--gray-200);overflow:hidden}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-header h3{font-size:16px;font-weight:700;color:var(--gray-800)}
+.card-body{padding:20px}
+.card-footer{padding:12px 20px;border-top:1px solid var(--gray-100);background:var(--gray-50)}
+
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:#fff;border-radius:12px;padding:20px;box-shadow:var(--shadow);border:1px solid var(--gray-200);display:flex;align-items:center;gap:16px}
+.stat-icon{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.stat-icon.green{background:var(--emerald-100);color:var(--emerald-700)}
+.stat-icon.amber{background:#fef3c7;color:var(--amber-600)}
+.stat-icon.red{background:#fee2e2;color:var(--red-600)}
+.stat-icon.blue{background:#dbeafe;color:var(--blue-600)}
+.stat-info h4{font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px}
+.stat-info .stat-value{font-size:28px;font-weight:800;color:var(--gray-900);line-height:1.2}
+.stat-info .stat-sub{font-size:12px;color:var(--gray-400)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 14px;font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.5px;background:var(--gray-50);border-bottom:2px solid var(--gray-200);white-space:nowrap}
+td{padding:10px 14px;font-size:14px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tr:hover td{background:var(--emerald-50)}
+.badge{display:inline-flex;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-green{background:var(--emerald-100);color:var(--emerald-800)}
+.badge-amber{background:#fef3c7;color:var(--amber-600)}
+.badge-red{background:#fee2e2;color:var(--red-600)}
+.badge-blue{background:#dbeafe;color:var(--blue-600)}
+.badge-gray{background:var(--gray-100);color:var(--gray-600)}
+
+/* GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.mini-card{background:#fff;border-radius:10px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--gray-200);transition:box-shadow .2s}
+.mini-card:hover{box-shadow:var(--shadow-md)}
+.mini-card h4{font-size:15px;font-weight:700;color:var(--gray-800);margin-bottom:4px}
+.mini-card .meta{font-size:12px;color:var(--gray-500);margin-bottom:8px}
+.tag-list{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:var(--emerald-100);color:var(--emerald-800)}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-header{padding:20px 24px;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between}
+.modal-header h3{font-size:18px;font-weight:700;color:var(--gray-800)}
+.modal-close{background:none;border:none;font-size:24px;color:var(--gray-400);cursor:pointer;line-height:1}
+.modal-close:hover{color:var(--gray-600)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--gray-200);display:flex;justify-content:flex-end;gap:8px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* TOAST */
+.toast-container{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 20px;border-radius:8px;color:#fff;font-size:14px;font-weight:500;box-shadow:var(--shadow-lg);animation:slideIn .3s ease;min-width:280px;display:flex;align-items:center;gap:8px}
+.toast-success{background:var(--emerald-600)}
+.toast-error{background:var(--red-500)}
+.toast-info{background:var(--blue-600)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* CONFIRM DIALOG */
+.confirm-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:150;align-items:center;justify-content:center;padding:20px}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:#fff;border-radius:14px;padding:28px;max-width:400px;width:100%;text-align:center;box-shadow:var(--shadow-lg)}
+.confirm-box p{font-size:15px;color:var(--gray-700);margin-bottom:24px}
+.confirm-box .confirm-actions{display:flex;gap:10px;justify-content:center}
+
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:200px;padding:9px 14px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:14px}
+.search-bar input:focus{outline:none;border-color:var(--emerald-500);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.search-bar select{padding:9px 14px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:14px;background:#fff;min-width:180px}
+
+/* CHART BARS */
+.chart-container{margin-top:12px}
+.bar-chart{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{width:160px;font-size:13px;font-weight:500;color:var(--gray-700);text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:28px;background:var(--gray-100);border-radius:6px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:6px;transition:width .6s ease;display:flex;align-items:center;padding-left:8px;font-size:12px;font-weight:600;color:#fff;min-width:fit-content}
+.bar-fill.emerald{background:linear-gradient(90deg,var(--emerald-400),var(--emerald-600))}
+.bar-fill.amber{background:linear-gradient(90deg,#fcd34d,var(--amber-500))}
+.bar-fill.red{background:linear-gradient(90deg,#fca5a5,var(--red-500))}
+.bar-fill.blue{background:linear-gradient(90deg,#93c5fd,var(--blue-500))}
+.bar-value{font-size:13px;font-weight:700;color:var(--gray-700);min-width:36px;text-align:right;flex-shrink:0}
+
+/* ANALYTICS TABS */
+.tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:2px solid var(--gray-200);padding-bottom:0}
+.tab-btn{padding:10px 20px;font-size:14px;font-weight:600;color:var(--gray-500);border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;cursor:pointer;transition:all .15s}
+.tab-btn:hover{color:var(--emerald-600)}
+.tab-btn.active{color:var(--emerald-700);border-bottom-color:var(--emerald-600)}
+
+/* HEAT DENSITY */
+.density-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;cursor:pointer;padding:4px 6px;border-radius:6px;transition:background .15s}.density-item:hover{background:var(--emerald-50)}
+.density-label{min-width:200px;max-width:320px;font-size:13px;color:var(--gray-700);text-align:right;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.density-item:hover .density-label{overflow:visible;text-overflow:clip}
+.density-bar{flex:1;height:24px;background:var(--gray-100);border-radius:4px;overflow:hidden;min-width:80px}
+.density-fill{height:100%;border-radius:4px;transition:width .5s}
+.density-fill.green-heat{background:rgba(16,185,129,.85)}
+.density-fill.green-heat-light{background:rgba(16,185,129,.55)}
+.density-fill.green-heat-med{background:rgba(16,185,129,.7)}
+.density-fill.amber-heat{background:rgba(245,158,11,.8)}
+.density-fill.red-heat{background:rgba(239,68,68,.8)}
+.density-count{font-size:12px;font-weight:600;color:var(--gray-600);min-width:30px;text-align:right;flex-shrink:0}
+.density-tag{font-size:11px;padding:1px 6px;border-radius:3px;font-weight:600;margin-left:4px;white-space:nowrap}
+.density-tag.calle{background:#dbeafe;color:var(--blue-600)}
+.density-tag.barrio{background:var(--emerald-100);color:var(--emerald-700)}
+
+/* STACKED BAR */
+.stacked-bar-container{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.stacked-row{display:flex;align-items:center;gap:12px}
+.stacked-label{width:100px;font-size:13px;font-weight:600;color:var(--gray-700);text-align:right;flex-shrink:0}
+.stacked-track{flex:1;height:36px;background:var(--gray-100);border-radius:6px;overflow:hidden;display:flex}
+.stacked-seg{height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;transition:width .5s;min-width:0;overflow:hidden;white-space:nowrap}
+.stacked-count{font-size:14px;font-weight:700;color:var(--gray-700);min-width:30px;text-align:center;flex-shrink:0}
+
+/* TAG CHECKBOXES */
+.tag-check-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag-check{display:flex;align-items:center;gap:6px;padding:6px 12px;border:1.5px solid var(--gray-300);border-radius:8px;cursor:pointer;font-size:13px;transition:all .15s;user-select:none}
+.tag-check:hover{border-color:var(--emerald-400);background:var(--emerald-50)}
+.tag-check.checked{border-color:var(--emerald-500);background:var(--emerald-100);color:var(--emerald-800);font-weight:600}
+.tag-check input{display:none}/* removed, using div now */
+.tag-check .check-mark{width:16px;height:16px;border:2px solid var(--gray-300);border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all .15s;flex-shrink:0}
+.tag-check.checked .check-mark{background:var(--emerald-500);border-color:var(--emerald-500);color:#fff}
+
+/* AFFINITY DISPLAY */
+.affinity-display{display:flex;align-items:center;gap:10px;margin-top:8px}
+.affinity-bar-bg{flex:1;height:10px;background:var(--gray-200);border-radius:5px;overflow:hidden}
+.affinity-bar-fill{height:100%;border-radius:5px;transition:width .4s}
+.affinity-pct{font-size:14px;font-weight:700;min-width:50px;text-align:right}
+
+/* CANDIDATO SELECTOR */
+.candidato-selector{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.cand-chip{padding:10px 18px;border:2px solid var(--gray-300);border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;transition:all .15s;background:#fff}
+.cand-chip:hover{border-color:var(--emerald-400);background:var(--emerald-50)}
+.cand-chip.active{border-color:var(--emerald-600);background:var(--emerald-100);color:var(--emerald-800);font-weight:700}
+
+/* ENROLL CHAIN */
+.enrol-chain-badge{font-size:11px;padding:2px 6px;border-radius:4px;background:var(--gray-100);color:var(--gray-500);margin-top:2px;display:inline-block}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 20px;color:var(--gray-400)}
+.empty-state .empty-icon{font-size:48px;margin-bottom:12px}
+.empty-state p{font-size:15px}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--gray-300);border-radius:3px}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-260px)}
+  .sidebar.open{transform:translateX(0)}
+  .main-content{margin-left:0!important}
+  .hamburger{display:block}
+  .page-content{padding:16px}
+  .form-row,.form-row-3{grid-template-columns:1fr}
+  .cards-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .bar-label{width:100px;font-size:11px}
+  .density-label{width:100px;font-size:11px}
+  .search-bar{flex-direction:column}
+  .search-bar input,.search-bar select{width:100%;min-width:0}
+  .topbar{padding:12px 16px}
+}
+@media(max-width:480px){
+  .stats-grid{grid-template-columns:1fr}
+  .login-card{padding:32px 24px}
+}
+
+/* MISC */
+.text-right{text-align:right}
+.text-center{text-align:center}
+.mt-12{margin-top:12px}
+.mt-16{margin-top:16px}
+.mt-24{margin-top:24px}
+.mb-12{margin-bottom:12px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.gap-8{gap:8px}
+.hidden{display:none!important}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;-webkit-appearance:none;appearance:none;padding-right:32px!important}
+.overlay-bg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:35;display:none}
+.overlay-bg.show{display:block}
+
+/* WHATSAPP BUTTON */
+.wa-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;background:#25D366;color:#fff;text-decoration:none;border:none;cursor:pointer;transition:all .15s}
+.wa-btn:hover{background:#1da851;color:#fff}
+.wa-btn-sm{padding:3px 8px;font-size:11px;border-radius:4px}
+
+/* MESSAGES */
+.msg-bubble{padding:14px 16px;border-radius:12px;margin-bottom:10px;max-width:85%;position:relative}
+.msg-bubble.sent{background:var(--emerald-100);border:1px solid var(--emerald-200);margin-left:auto}
+.msg-bubble.received{background:var(--gray-100);border:1px solid var(--gray-200)}
+.msg-bubble .msg-from{font-size:12px;font-weight:700;color:var(--gray-700);margin-bottom:4px}
+.msg-bubble .msg-body{font-size:14px;color:var(--gray-800);line-height:1.5;white-space:pre-wrap}
+.msg-bubble .msg-time{font-size:11px;color:var(--gray-400);margin-top:6px}
+.msg-bubble.broadcast{border-left:4px solid var(--amber-400);background:linear-gradient(135deg,#fffbeb,#fef3c7)}
+.msg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:50%;background:var(--red-500);color:#fff;font-size:11px;font-weight:700;padding:0 5px}
+
+/* REASSIGN */
+.reassign-list{max-height:280px;overflow-y:auto;border:1px solid var(--gray-200);border-radius:8px;margin:12px 0}
+.reassign-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--gray-100);font-size:14px}
+.reassign-item:last-child{border-bottom:none}
+.reassign-item .ri-name{flex:1;font-weight:500}
+.reassign-item .ri-cc{color:var(--gray-500);font-size:12px}
+.reassign-item select{padding:5px 8px;border:1.5px solid var(--gray-300);border-radius:6px;font-size:13px;min-width:200px;max-width:220px}
+.reassign-summary{padding:12px 16px;background:var(--amber-50);border:1px solid var(--amber-200);border-radius:8px;margin-bottom:12px;font-size:14px;color:var(--amber-800)}
+.reassign-summary strong{color:var(--amber-900)}
+.warning-box{padding:12px 16px;background:#fee2e2;border:1px solid var(--red-200);border-radius:8px;font-size:13px;color:var(--red-700);margin-bottom:12px}
+.btn-amber{background:var(--amber-500);color:#fff}.btn-amber:hover{background:var(--amber-600)}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="toast-container" id="toastContainer"></div>
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p id="confirmMsg">¿Está seguro?</p>
+    <div class="confirm-actions">
+      <button class="btn btn-secondary" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="confirmAction()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modalCandidato">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalCandidatoTitle">Nuevo Candidato</h3>
+      <button class="modal-close" onclick="closeModal('modalCandidato')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="candId">
+      <div class="form-group">
+        <label>Nombre Completo *</label>
+        <input type="text" id="candNombre" placeholder="Nombre del candidato">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cédula *</label>
+          <input type="text" id="candCedula" placeholder="Número de cédula">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="candTelefono" placeholder="Teléfono">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Comuna *</label>
+          <select id="candComuna" onchange="updateBarrios('candComuna','candBarrio')">
+            <option value="">Seleccione...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Barrio *</label>
+          <select id="candBarrio">
+            <option value="">Seleccione...</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" id="candDireccion" placeholder="Dirección">
+      </div>
+      <div class="form-group">
+        <label>Tags / Propuestas (separados por coma)</label>
+        <input type="text" id="candTags" placeholder="Ej: Salud, Educación, Empleo">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalCandidato')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCandidato()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalEnrolado">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Nuevo Enrolado</h3>
+      <button class="modal-close" onclick="closeModal('modalEnrolado')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="enrCandidatoId">
+      <div class="form-group">
+        <label>Nombre Completo *</label>
+        <input type="text" id="enrNombre" placeholder="Nombre del enrolado">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cédula *</label>
+          <input type="text" id="enrCedula" placeholder="Número de cédula">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="enrTelefono" placeholder="Teléfono">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Contraseña *</label>
+          <input type="password" id="enrPassword" placeholder="Clave de acceso del enrolado">
+        </div>
+        <div class="form-group">
+          <label>Comuna *</label>
+          <select id="enrComuna" onchange="updateBarrios('enrComuna','enrBarrio')">
+            <option value="">Seleccione...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Barrio *</label>
+          <select id="enrBarrio">
+            <option value="">Seleccione...</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Dirección</label>
+        <input type="text" id="enrDireccion" placeholder="Dirección">
+      </div>
+      <div class="form-group">
+        <label>Enrolado por *</label>
+        <select id="enrEnroladoPor">
+          <option value="">Seleccione...</option>
+        </select>
+      </div>
+      <div class="form-group" id="enrTagsGroup" style="display:none">
+        <label>Propuestas con las que está de acuerdo</label>
+        <div class="tag-check-group" id="enrTagsCheck"></div>
+      </div>
+      <div id="enrAffinityWrap" style="display:none" class="mt-12">
+        <label style="font-size:13px;font-weight:600;color:var(--gray-700)">Afinidad</label>
+        <div class="affinity-display">
+          <div class="affinity-bar-bg"><div class="affinity-bar-fill" id="enrAffinityBar"></div></div>
+          <span class="affinity-pct" id="enrAffinityPct">0%</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalEnrolado')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEnrolado()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalAdmin">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modalAdminTitle">Nuevo Administrador</h3>
+      <button class="modal-close" onclick="closeModal('modalAdmin')">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="admId">
+      <div class="form-group">
+        <label>Nombre Completo *</label>
+        <input type="text" id="admNombre" placeholder="Nombre">
+      </div>
+      <div class="form-group">
+        <label>Username *</label>
+        <input type="text" id="admUsername" placeholder="Usuario">
+      </div>
+      <div class="form-group">
+        <label>Password *</label>
+        <input type="password" id="admPassword" placeholder="Contraseña">
+      </div>
+      <div class="form-group">
+        <label>Rol</label>
+        <select id="admRole">
+          <option value="admin">Admin</option>
+          <option value="superadmin">Super Admin</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modalAdmin')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveAdmin()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalEnroladoView">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <h3>Detalle del Enrolado</h3>
+      <button class="modal-close" onclick="closeModal('modalEnroladoView')">&times;</button>
+    </div>
+    <div class="modal-body" id="enroladoViewContent"></div>
+  </div>
+</div>
+
+<!-- MODAL REASIGNAR -->
+<div class="modal-overlay" id="modalReasignar">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <h3 id="reasignTitle">🔄 Reasignar Enrolados</h3>
+      <button class="modal-close" onclick="closeModal('modalReasignar')">&times;</button>
+    </div>
+    <div class="modal-body" id="reasignContent"></div>
+  </div>
+</div>
+
+<div class="overlay-bg" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<script>
+/* ===========================
+   DATA & TERRITORIES
+   =========================== */
+const TERRITORIES = {
+  "Comuna Mar Caribe": ["Costa Verde","Micael Cotes","Miramar","París","Abajo","Las Delicias","Olivo Kennedy","Centenario","Jardín","San Rafael","La Victoria","Centro","Ciudad Bolívar","Central"],
+  "Comuna San Juan del Córdoba": ["Bella Vista","El Porvenir","Jorge Eliécer Gaitan","La Esperanza","La Floresta","La Guajira","Loma Fresca","Manzanares","Las Margarita","Urbanización Simón Bolívar","Nazareth","5 De Febrero","El Minuto De Dios","Los Girasoles","El INURBE","Urbanización El Faro","Urbanización La Frutera"],
+  "Comuna Nuevo Horizonte": ["La Concepción","18 De Enero","Divino Niño","Paraíso","Montecristo"],
+  "Comuna Ciénaga Grande": ["Carreño","Córdoba","Elisa Celedón","Nelson Pérez","Obrero","Obrero Sur","San Juan","Santa Inés","Puerto Nuevo","El Carmen"],
+  "Corregimiento Siberia": ["La Unión","La Secreta","El Congo","Corea","Lourdes","Cantarrana","Nueva Granada","Parrandaseca","La Reserva"],
+  "Corregimiento San Pedro de la Sierra": ["Guamiro Alto","La Esperanza","Nuevo Mundo","Palmichal Alto","Palmichal Bajo","Las Planadas","Quebrada el Medio","San Javier","La Arabia","El Bosque","Cerro Azul","Cerro Azul Páramo","Camagual Alto","Camagual Bajo","Kennedy","La Mina"],
+  "Corregimiento Palmor": ["Macoita","Mocoa","Makencal","Nueva América","Pausedonia Alto","Pausedonia Bajo","La Paz","Palestina","San Fernando","Tucurinca","Uranio Alto","Uranio Bajo","Uranio Tres","El Vergel","El Pozón","Aguas Vivas","Cuatro Caminos","California","Buena Vista"],
+  "Corregimiento Cordobita": ["Cordobita II","Jolonura","Palmar","San José","Mamonal","Alto Aguas Lindas","Bajo Aguas Lindas"],
+  "Corregimiento Sevillano": ["La Maya","La Mira","Colorado","La Primavera","Pantoja","Ceibales","La Unión"],
+  "Corregimiento La Isabel": ["Manantial","La Isabel","El Chino"]
+};
+
+/* ===========================
+   STATE
+   =========================== */
+let currentPage = 'dashboard';
+let selectedCandidatoId = null;
+let selectedEnrolTags = [];
+let confirmCallback = null;
+let editingEnroladoId = null;
+
+/* ===========================
+   STORAGE
+   =========================== */
+function loadData(key, def) {
+  try { const d = localStorage.getItem(key); return d ? JSON.parse(d) : def; }
+  catch(e) { return def; }
+}
+function saveData(key, data) { localStorage.setItem(key, JSON.stringify(data)); }
+
+function getAdmins() { return loadData('emp_admins', null); }
+function setAdmins(a) { saveData('emp_admins', a); }
+function getCandidatos() { return loadData('emp_candidatos', []); }
+function setCandidatos(c) { saveData('emp_candidatos', c); }
+function getEnrolados() { return loadData('emp_enrolados', []); }
+function setEnrolados(e) { saveData('emp_enrolados', e); }
+function getEnroladoTags() { return loadData('emp_enroladoTags', {}); }
+function setEnroladoTags(t) { saveData('emp_enroladoTags', t); }
+function getMessages() { return loadData('emp_messages', []); }
+function setMessages(m) { saveData('emp_messages', m); }
+function getSession() { return loadData('emp_session', null); }
+function setSession(s) { saveData('emp_session', s); }
+function clearSession() { localStorage.removeItem('emp_session'); }
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 9); }
+
+/* ===========================
+   WHATSAPP HELPER
+   =========================== */
+function waLink(phone) {
+  if (!phone) return '#';
+  const clean = phone.replace(/[^0-9]/g, '');
+  return 'https://wa.me/57' + clean;
+}
+function waBtnHTML(phone, label) {
+  if (!phone) return '<span style="color:var(--gray-400);font-size:12px">Sin teléfono</span>';
+  return `<a href="${waLink(phone)}" target="_blank" class="wa-btn wa-btn-sm">📱 ${label || phone}</a>`;
+}
+function formatDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString('es-CO', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+
+/* ===========================
+   INIT DATA
+   =========================== */
+function initData() {
+  if (!getAdmins()) {
+    setAdmins([{
+      id: uid(),
+      nombre: 'Administrador Principal',
+      username: 'admin',
+      password: btoa('admin123'),
+      role: 'superadmin'
+    }]);
+  }
+}
+
+/* ===========================
+   TOAST
+   =========================== */
+function toast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast toast-' + type;
+  const icons = { success: '✓', error: '✕', info: 'ℹ' };
+  t.innerHTML = '<span>' + (icons[type]||'') + '</span> ' + msg;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+/* ===========================
+   CONFIRM
+   =========================== */
+function showConfirm(msg, cb) {
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmOverlay').classList.add('show');
+  confirmCallback = cb;
+}
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('show');
+  confirmCallback = null;
+}
+function confirmAction() {
+  if (confirmCallback) confirmCallback();
+  closeConfirm();
+}
+
+/* ===========================
+   MODALS
+   =========================== */
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  // Re-enable enrolado por select when closing enrolado modal
+  if (id === 'modalEnrolado') {
+    const ep = document.getElementById('enrEnroladoPor');
+    if (ep) ep.disabled = false;
+  }
+}
+
+/* ===========================
+   TERRITORY HELPERS
+   =========================== */
+function populateComunas(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const val = sel.value;
+  sel.innerHTML = '<option value="">Seleccione...</option>';
+  Object.keys(TERRITORIES).forEach(c => {
+    const o = document.createElement('option');
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+  sel.value = val;
+}
+function updateBarrios(comunaId, barrioId) {
+  const cv = document.getElementById(comunaId).value;
+  const bs = document.getElementById(barrioId);
+  bs.innerHTML = '<option value="">Seleccione...</option>';
+  if (cv && TERRITORIES[cv]) {
+    TERRITORIES[cv].forEach(b => {
+      const o = document.createElement('option');
+      o.value = b; o.textContent = b;
+      bs.appendChild(o);
+    });
+  }
+}
+
+/* ===========================
+   AFFINITY HELPERS
+   =========================== */
+function calcAffinity(candidatoTags, enroladoTags) {
+  if (!candidatoTags || candidatoTags.length === 0) return 0;
+  const ct = candidatoTags.map(t => t.trim().toLowerCase());
+  const et = enroladoTags.map(t => t.trim().toLowerCase());
+  const matched = et.filter(t => ct.includes(t)).length;
+  return Math.round((matched / ct.length) * 100);
+}
+function affinityBadge(pct) {
+  if (pct >= 80) return '<span class="badge badge-green">' + pct + '%</span>';
+  if (pct >= 50) return '<span class="badge badge-amber">' + pct + '%</span>';
+  return '<span class="badge badge-red">' + pct + '%</span>';
+}
+function affinityColor(pct) {
+  if (pct >= 80) return 'var(--emerald-500)';
+  if (pct >= 50) return 'var(--amber-500)';
+  return 'var(--red-500)';
+}
+
+/* ===========================
+   AUTH
+   =========================== */
+function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if (!u || !p) { toast('Complete todos los campos', 'error'); return; }
+  const admins = getAdmins();
+  const foundAdmin = admins.find(a => a.username === u && a.password === btoa(p));
+  if (foundAdmin) {
+    setSession({ id: foundAdmin.id, nombre: foundAdmin.nombre, username: foundAdmin.username, role: foundAdmin.role, candidatoId: null });
+    toast('Bienvenido, ' + foundAdmin.nombre);
+    renderApp();
+    return;
+  }
+  // Buscar como enrolado por cedula
+  const enrolados = getEnrolados();
+  const foundEnrolado = enrolados.find(e => e.cedula === u && e.password === btoa(p));
+  if (foundEnrolado) {
+    setSession({ id: foundEnrolado.id, nombre: foundEnrolado.nombre, username: foundEnrolado.cedula, role: 'enrolado', candidatoId: foundEnrolado.candidatoId });
+    toast('Bienvenido, ' + foundEnrolado.nombre);
+    selectedCandidatoId = foundEnrolado.candidatoId;
+    currentPage = 'mi_panel';
+    renderApp();
+    return;
+  }
+  toast('Usuario o contraseña incorrectos', 'error');
+}
+function doLogout() {
+  clearSession();
+  toast('Sesión cerrada', 'info');
+  renderApp();
+}
+
+/* ===========================
+   SIDEBAR
+   =========================== */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+
+/* ===========================
+   NAVIGATION
+   =========================== */
+function navigate(page) {
+  currentPage = page;
+  selectedCandidatoId = null;
+  window._dashboardReport = null;
+  renderApp();
+  // Close sidebar on mobile
+  const sb = document.getElementById('sidebar');
+  if (sb.classList.contains('open')) toggleSidebar();
+}
+
+/* ===========================
+   RENDER APP
+   =========================== */
+function renderApp() {
+  const app = document.getElementById('app');
+  const session = getSession();
+  if (!session) {
+    app.innerHTML = renderLogin();
+    return;
+  }
+
+  // ============ MODO ENROLADO ============
+  if (session.role === 'enrolado') {
+    let mainContent = '';
+    switch(currentPage) {
+      case 'mi_panel': mainContent = renderEnroladoPanel(session); break;
+      case 'enrolar_persona': mainContent = renderEnrolarPersona(session); break;
+      case 'mis_enrolados': mainContent = renderMisEnrolados(session); break;
+      case 'mis_mensajes': mainContent = renderMensajesEnrolado(session); break;
+      case 'editar_enrolado': mainContent = renderEditarEnrolado(session); break;
+      default: mainContent = renderEnroladoPanel(session);
+    }
+    const titles = { mi_panel: 'Mi Panel', enrolar_persona: 'Enrolar Nueva Persona', mis_enrolados: 'Mis Enrolados', mis_mensajes: 'Mensajes', editar_enrolado: 'Editar Enrolado' };
+    // Count unread messages
+    const msgs = getMessages();
+    const unreadCount = msgs.filter(m => m.to === session.id && !m.read).length;
+    const unreadBadge = unreadCount > 0 ? ` <span class="msg-badge">${unreadCount}</span>` : '';
+    app.innerHTML = `
+      <div class="app-layout">
+        <div class="sidebar" id="sidebar">
+          <div class="sidebar-header">
+            <div class="s-logo">🏛️</div>
+            <div><div class="s-title">Empadronamiento</div><div class="s-sub">Mi Panel</div></div>
+          </div>
+          <nav class="sidebar-nav">
+            <div class="nav-item ${currentPage==='mi_panel'?'active':''}" onclick="navigate('mi_panel')">
+              <span class="nav-icon">🏠</span> Mi Panel
+            </div>
+            <div class="nav-item ${currentPage==='enrolar_persona'?'active':''}" onclick="navigate('enrolar_persona')">
+              <span class="nav-icon">➕</span> Enrolar Persona
+            </div>
+            <div class="nav-item ${currentPage==='mis_enrolados'?'active':''}" onclick="navigate('mis_enrolados')">
+              <span class="nav-icon">👥</span> Mis Enrolados
+            </div>
+            <div class="nav-item ${currentPage==='mis_mensajes'?'active':''}" onclick="navigate('mis_mensajes')">
+              <span class="nav-icon">💬</span> Mensajes${unreadBadge}
+            </div>
+          </nav>
+          <div class="sidebar-footer">
+            <div class="user-info">
+              <div class="user-avatar">${session.nombre.charAt(0).toUpperCase()}</div>
+              <div><div class="user-name">${session.nombre}</div><div class="user-role">Enrolado</div></div>
+            </div>
+            <button class="btn btn-secondary btn-sm btn-block" onclick="doLogout()">🚪 Cerrar Sesión</button>
+          </div>
+        </div>
+        <div class="overlay-bg" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        <div class="main-content">
+          <div class="topbar">
+            <div class="topbar-left">
+              <button class="hamburger" onclick="toggleSidebar()">☰</button>
+              <div class="topbar-title">${titles[currentPage]||'Mi Panel'}</div>
+            </div>
+            <div class="topbar-right">
+              <span class="badge badge-blue">ENROLADO</span>
+            </div>
+          </div>
+          <div class="page-content">${mainContent}</div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  // ============ MODO ADMIN ============
+  const isAdmin = session.role === 'superadmin';
+  const navItems = [
+    { id: 'dashboard', icon: '📊', label: 'Dashboard' },
+    { id: 'candidatos', icon: '👥', label: 'Candidatos' },
+    { id: 'enrolamiento', icon: '📋', label: 'Enrolamiento' },
+    { id: 'mensajes', icon: '💬', label: 'Mensajes' },
+  ];
+  if (isAdmin) navItems.push({ id: 'admin', icon: '⚙️', label: 'Administración' });
+  navItems.push({ id: 'analiticas', icon: '📈', label: 'Analíticas' });
+
+  let mainContent = '';
+  switch(currentPage) {
+    case 'dashboard': mainContent = renderDashboard(); break;
+    case 'candidatos': mainContent = renderCandidatos(); break;
+    case 'enrolamiento': mainContent = renderEnrolamiento(); break;
+    case 'mensajes': mainContent = renderMensajesAdmin(session); break;
+    case 'admin': mainContent = isAdmin ? renderAdmin() : '<div class="empty-state"><div class="empty-icon">🔒</div><p>Acceso restringido</p></div>'; break;
+    case 'analiticas': mainContent = renderAnaliticas(); break;
+    default: mainContent = renderDashboard();
+  }
+
+  const titles = { dashboard:'Dashboard', candidatos:'Candidatos', enrolamiento:'Enrolamiento', mensajes:'Mensajes', admin:'Administración', analiticas:'Analíticas' };
+  const admMsgs = getMessages();
+  const admUnread = admMsgs.filter(m => m.to === 'admin' && !m.read).length;
+  const admBadge = admUnread > 0 ? ` <span class="msg-badge">${admUnread}</span>` : '';
+
+  app.innerHTML = `
+    <div class="app-layout">
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <div class="s-logo">🏛️</div>
+          <div><div class="s-title">Empadronamiento</div><div class="s-sub">Sistema Municipal</div></div>
+        </div>
+        <nav class="sidebar-nav">
+          ${navItems.map(n => {
+            const badge = n.id === 'mensajes' ? admBadge : '';
+            return `<div class="nav-item ${currentPage===n.id?'active':''}" onclick="navigate('${n.id}')">
+              <span class="nav-icon">${n.icon}</span> ${n.label}${badge}
+            </div>`;
+          }).join('')}
+        </nav>
+        <div class="sidebar-footer">
+          <div class="user-info">
+            <div class="user-avatar">${session.nombre.charAt(0).toUpperCase()}</div>
+            <div><div class="user-name">${session.nombre}</div><div class="user-role">${session.role === 'superadmin' ? 'Super Admin' : 'Admin'}</div></div>
+          </div>
+          <button class="btn btn-secondary btn-sm btn-block" onclick="doLogout()">🚪 Cerrar Sesión</button>
+        </div>
+      </div>
+      <div class="overlay-bg" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+      <div class="main-content">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="hamburger" onclick="toggleSidebar()">☰</button>
+            <div class="topbar-title">${titles[currentPage]||'Dashboard'}</div>
+          </div>
+          <div class="topbar-right">
+            <span class="badge badge-green">${session.role === 'superadmin' ? 'SUPER ADMIN' : 'ADMIN'}</span>
+          </div>
+        </div>
+        <div class="page-content">${mainContent}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================
+   ENROLADO PANEL
+   =========================== */
+function renderEnroladoPanel(session) {
+  const enrolados = getEnrolados();
+  const candidatos = getCandidatos();
+  const etags = getEnroladoTags();
+  const me = enrolados.find(e => e.id === session.id);
+  if (!me) return '<div class="empty-state"><div class="empty-icon">❌</div><p>Su cuenta no fue encontrada</p></div>';
+  const cand = candidatos.find(c => c.id === me.candidatoId);
+  const myTags = etags[me.id] || [];
+  const afinidad = cand ? calcAffinity(cand.tags || [], myTags) : 0;
+  const misSubenrolados = enrolados.filter(e => e.enroladoPor === me.id);
+
+  const afinColor = afinidad >= 80 ? 'var(--emerald-600)' : afinidad >= 50 ? 'var(--amber-600)' : 'var(--red-500)';
+  const afinBg = afinidad >= 80 ? 'var(--emerald-100)' : afinidad >= 50 ? 'var(--amber-100)' : 'var(--red-100)';
+
+  return `
+    <div style="max-width:800px;margin:0 auto">
+      <div class="card" style="margin-bottom:24px">
+        <div class="card-body" style="padding:24px">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px">
+            <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--emerald-500),var(--emerald-700));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:700;flex-shrink:0">
+              ${me.nombre.charAt(0).toUpperCase()}
+            </div>
+            <div style="flex:1">
+              <h3 style="font-size:20px;font-weight:700;color:var(--gray-800)">${me.nombre}</h3>
+          ${me.telefono ? `<p style="font-size:13px;color:var(--gray-500)">C.C. ${me.cedula} · Tel: ${me.telefono} ${waBtnHTML(me.telefono, 'WhatsApp')}</p>` : `<p style="font-size:13px;color:var(--gray-500)">C.C. ${me.cedula}</p>`}
+              <p style="font-size:13px;color:var(--gray-500)">📍 ${me.barrio}, ${me.comuna} ${me.direccion ? '· ' + me.direccion : ''}</p>
+            </div>
+          </div>
+          ${cand ? `
+            <div style="padding:12px;background:var(--emerald-50);border-radius:8px;margin-bottom:12px">
+              <p style="font-size:12px;color:var(--emerald-700);font-weight:600;margin-bottom:4px">Candidato</p>
+              <p style="font-size:14px;font-weight:600;color:var(--emerald-900)">${cand.nombre}</p>
+            </div>
+          ` : ''}
+          ${myTags.length > 0 ? `
+            <div style="margin-bottom:12px">
+              <p style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Mis propuestas seleccionadas</p>
+              <div class="tag-list">${myTags.map(t => '<span class="tag">' + t + '</span>').join('')}</div>
+            </div>
+          ` : ''}
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <div style="padding:10px 16px;background:${afinBg};border-radius:8px;text-align:center">
+              <div style="font-size:24px;font-weight:800;color:${afinColor}">${afinidad}%</div>
+              <div style="font-size:11px;color:var(--gray-500)">Afinidad</div>
+            </div>
+            <div style="padding:10px 16px;background:var(--blue-50);border-radius:8px;text-align:center">
+              <div style="font-size:24px;font-weight:800;color:var(--blue-600)">${misSubenrolados.length}</div>
+              <div style="font-size:11px;color:var(--gray-500)">Personas enroladas por mí</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="navigate('enrolar_persona')" style="background:linear-gradient(135deg,var(--emerald-500),var(--emerald-700));padding:12px 24px;font-size:15px">➕ Enrolar Nueva Persona</button>
+        <button class="btn btn-secondary" onclick="navigate('mis_enrolados')">👥 Ver Mis Enrolados (${misSubenrolados.length})</button>
+      </div>
+      <div style="margin-top:20px;padding:16px;background:var(--gray-50);border-radius:8px;border:1px solid var(--gray-200)">
+        <p style="font-size:13px;font-weight:600;color:var(--gray-700);margin-bottom:6px">🔐 Tus credenciales de acceso</p>
+        <p style="font-size:12px;color:var(--gray-500)">Usuario: <strong>${me.cedula}</strong> (tu cédula)</p>
+        <p style="font-size:12px;color:var(--gray-500)">Contraseña: la que te asignaron al momento de enrolarte</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderMisEnrolados(session) {
+  const enrolados = getEnrolados();
+  const candidatos = getCandidatos();
+  const etags = getEnroladoTags();
+  const me = enrolados.find(e => e.id === session.id);
+  if (!me) return '<div class="empty-state"><div class="empty-icon">❌</div><p>Cuenta no encontrada</p></div>';
+  const cand = candidatos.find(c => c.id === me.candidatoId);
+  const misSubenrolados = enrolados.filter(e => e.enroladoPor === me.id);
+
+  let rows = '';
+  if (misSubenrolados.length === 0) {
+    rows = '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400)">Aún no has enrolado a nadie</td></tr>';
+  } else {
+    misSubenrolados.forEach((e, i) => {
+      const eTags = etags[e.id] || [];
+      const pct = cand ? calcAffinity(cand.tags || [], eTags) : 0;
+      const afinColor = pct >= 80 ? 'var(--emerald-600)' : pct >= 50 ? 'var(--amber-600)' : 'var(--red-500)';
+      const afinBg = pct >= 80 ? 'var(--emerald-100)' : pct >= 50 ? 'var(--amber-100)' : 'var(--red-100)';
+      const subCount = enrolados.filter(x => x.enroladoPor === e.id).length;
+      rows += `<tr>
+        <td>${i + 1}</td>
+        <td><strong>${e.nombre}</strong><br><span style="font-size:11px;color:var(--gray-400)">${e.cedula}${subCount > 0 ? ' · <span style="color:var(--amber-600);font-weight:600">🔄 ' + subCount + ' enrolado(s)</span>' : ''}</span></td>
+        <td>${e.barrio}</td>
+        <td>${e.telefono ? e.telefono + '<br>' + waBtnHTML(e.telefono, 'WA') : '-'}</td>
+        <td><span style="padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;background:${afinBg};color:${afinColor}">${pct}%</span></td>
+        <td style="white-space:nowrap">
+          ${subCount > 0 ? `<button class="btn btn-amber btn-sm" onclick="openReasignModal('${e.id}')" title="Reasignar ${subCount} enrolado(s)">🔄</button>` : ''}
+          <button class="btn btn-secondary btn-sm" onclick="window._editEnroladoId='${e.id}';navigate('editar_enrolado')">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteInlineEnrolado('${e.id}')" title="${subCount > 0 ? 'Tiene '+subCount+' enrolado(s) - reasigne primero' : 'Eliminar'}">🗑️</button>
+        </td>
+      </tr>`;
+    });
+  }
+
+  return `
+    <div style="max-width:900px;margin:0 auto">
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-header">
+          <h3>Personas que he enrolado (${misSubenrolados.length})</h3>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table class="data-table" style="width:100%">
+            <thead><tr><th>#</th><th>Nombre / Red</th><th>Barrio</th><th>Teléfono</th><th>Afinidad</th><th>Acciones</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:16px">
+        <button class="btn btn-primary" onclick="navigate('enrolar_persona')" style="background:linear-gradient(135deg,var(--emerald-500),var(--emerald-700));padding:12px 24px">➕ Enrolar Nueva Persona</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================
+   ENROLAR PERSONA (Enrolado View) - INLINE FORM
+   =========================== */
+function renderEnrolarPersona(session) {
+  const enrolados = getEnrolados();
+  const candidatos = getCandidatos();
+  const me = enrolados.find(e => e.id === session.id);
+  if (!me) return '<div class="empty-state"><div class="empty-icon">❌</div><p>Su cuenta no fue encontrada</p></div>';
+  const cand = candidatos.find(c => c.id === me.candidatoId);
+  if (!cand) return '<div class="empty-state"><div class="empty-icon">❌</div><p>No tiene candidato asignado</p></div>';
+
+  selectedCandidatoId = cand.id;
+
+  const misSubenrolados = enrolados.filter(e => e.enroladoPor === me.id);
+
+  // Build tags HTML
+  const tags = cand.tags || [];
+  selectedEnrolTags = window._enrolInlineTags || [];
+  let tagsHTML = '';
+  let affinityHTML = '';
+  if (tags.length > 0) {
+    tagsHTML = `
+      <div class="form-group">
+        <label>Propuestas con las que está de acuerdo</label>
+        <div class="tag-check-group" id="inlineTagsCheck">
+          ${tags.map(t => {
+            const isChecked = selectedEnrolTags.includes(t.trim().toLowerCase());
+            return `<div class="tag-check ${isChecked ? 'checked' : ''}" data-tag="${t.trim().toLowerCase()}" onclick="toggleInlineTag(this)">
+              <span class="check-mark">${isChecked ? '✓' : ''}</span>
+              <span>${t.trim()}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    const affPct = tags.length > 0 ? Math.round((selectedEnrolTags.length / tags.length) * 100) : 0;
+    const affCol = affPct >= 80 ? 'var(--emerald-500)' : affPct >= 50 ? 'var(--amber-500)' : 'var(--red-500)';
+    affinityHTML = `
+      <div class="form-group">
+        <label>Afinidad con ${cand.nombre}</label>
+        <div class="affinity-display">
+          <div class="affinity-bar-bg"><div class="affinity-bar-fill" id="inlineAffBar" style="width:${affPct}%;background:${affCol}"></div></div>
+          <span class="affinity-pct" id="inlineAffPct" style="color:${affCol}">${affPct}%</span>
+        </div>
+      </div>`;
+  }
+
+  let rows = '';
+  if (misSubenrolados.length === 0) {
+    rows = '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--gray-400)">Aún no has enrolado a nadie. ¡Comienza ahora!</td></tr>';
+  } else {
+    misSubenrolados.forEach((e, i) => {
+      const etags = getEnroladoTags();
+      const eTags = etags[e.id] || [];
+      const pct = cand ? calcAffinity(cand.tags || [], eTags) : 0;
+      const afinColor = pct >= 80 ? 'var(--emerald-600)' : pct >= 50 ? 'var(--amber-600)' : 'var(--red-500)';
+      const afinBg = pct >= 80 ? 'var(--emerald-100)' : pct >= 50 ? 'var(--amber-100)' : 'var(--red-100)';
+      const subCount = enrolados.filter(s => s.enroladoPor === e.id).length;
+      rows += `<tr>
+        <td>${i + 1}</td>
+        <td><strong>${e.nombre}</strong><br><span style="font-size:11px;color:var(--gray-400)">C.C. ${e.cedula}</span></td>
+        <td>${e.barrio || '-'}</td>
+        <td>${e.telefono ? e.telefono + '<br>' + waBtnHTML(e.telefono, 'WA') : '-'}</td>
+        <td><span style="padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;background:${afinBg};color:${afinColor}">${pct}%</span></td>
+        <td><span class="badge badge-blue">${subCount} enroló</span></td>
+      </tr>`;
+    });
+  }
+
+  return `
+    <div style="max-width:800px;margin:0 auto">
+
+      <!-- INLINE ENROLLMENT FORM -->
+      <div class="card mb-24" style="border:2px solid var(--emerald-400)">
+        <div class="card-header" style="background:linear-gradient(135deg,var(--emerald-50),var(--emerald-100))">
+          <h3>📝 Formulario de Empadronamiento</h3>
+          <span class="badge badge-green">Cadena: ${me.nombre}</span>
+        </div>
+        <div class="card-body">
+
+          <div style="padding:10px 14px;background:var(--emerald-50);border-radius:8px;margin-bottom:20px;font-size:13px;color:var(--emerald-800)">
+            <strong>Candidato:</strong> ${cand.nombre} &nbsp;|&nbsp; <strong>Enrolado por:</strong> ${me.nombre} (Usted)
+          </div>
+
+          <div style="font-size:15px;font-weight:700;color:var(--gray-800);margin-bottom:16px;padding-bottom:8px;border-bottom:2px solid var(--emerald-200)">Datos de la nueva persona</div>
+
+          <div class="form-group">
+            <label>Nombre Completo *</label>
+            <input type="text" id="inlineNombre" placeholder="Escriba el nombre completo de la persona">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Cédula *</label>
+              <input type="text" id="inlineCedula" placeholder="Número de cédula">
+            </div>
+            <div class="form-group">
+              <label>Teléfono</label>
+              <input type="text" id="inlineTelefono" placeholder="Teléfono de contacto">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Contraseña para la persona *</label>
+              <input type="text" id="inlinePassword" placeholder="Clave que usará para ingresar al sistema">
+            </div>
+          </div>
+
+          <div style="font-size:15px;font-weight:700;color:var(--gray-800);margin-bottom:16px;margin-top:8px;padding-bottom:8px;border-bottom:2px solid var(--emerald-200)">Ubicación</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Comuna *</label>
+              <select id="inlineComuna" onchange="updateBarrios('inlineComuna','inlineBarrio')">
+                <option value="">Seleccione...</option>
+                ${Object.keys(TERRITORIES).map(c => '<option value="' + c + '">' + c + '</option>').join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Barrio / Vereda *</label>
+              <select id="inlineBarrio">
+                <option value="">Primero seleccione la comuna...</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Dirección</label>
+            <input type="text" id="inlineDireccion" placeholder="Dirección o referencia">
+          </div>
+
+          ${tags.length > 0 ? `
+            <div style="font-size:15px;font-weight:700;color:var(--gray-800);margin-bottom:16px;margin-top:8px;padding-bottom:8px;border-bottom:2px solid var(--emerald-200)">Propuestas de ${cand.nombre}</div>
+          ` : ''}
+
+          ${tagsHTML}
+          ${affinityHTML}
+
+          <div style="margin-top:24px;display:flex;gap:12px;justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="window._enrolInlineTags=[];selectedEnrolTags=[];renderApp()">Limpiar</button>
+            <button class="btn btn-primary" onclick="saveInlineEnrolado('${cand.id}','${me.id}')" style="padding:12px 32px;font-size:15px;background:linear-gradient(135deg,var(--emerald-600),var(--emerald-800))">✅ Registrar Persona</button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- LIST OF ENROLLED -->
+      <div class="card">
+        <div class="card-header">
+          <h3>👥 Personas que he enrolado (${misSubenrolados.length})</h3>
+        </div>
+        <div class="card-body" style="padding:0;overflow-x:auto">
+          <table style="width:100%">
+            <thead><tr><th>#</th><th>Nombre</th><th>Barrio</th><th>Teléfono</th><th>Afinidad</th><th>Red</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function toggleInlineTag(el) {
+  if (window.event) { window.event.preventDefault(); window.event.stopPropagation(); }
+  const tag = el.dataset.tag;
+  if (!tag) return;
+  if (!window._enrolInlineTags) window._enrolInlineTags = [];
+  const idx = window._enrolInlineTags.indexOf(tag);
+  if (idx >= 0) {
+    window._enrolInlineTags.splice(idx, 1);
+    el.classList.remove('checked');
+    var cm = el.querySelector('.check-mark');
+    if (cm) cm.textContent = '';
+  } else {
+    window._enrolInlineTags.push(tag);
+    el.classList.add('checked');
+    var cm = el.querySelector('.check-mark');
+    if (cm) cm.textContent = '✓';
+  }
+  // Update affinity display
+  selectedEnrolTags = [...window._enrolInlineTags];
+  const cand = getCandidatos().find(c => c.id === selectedCandidatoId);
+  if (cand) {
+    const totalTags = (cand.tags || []).length;
+    const pct = totalTags > 0 ? Math.round((window._enrolInlineTags.length / totalTags) * 100) : 0;
+    const bar = document.getElementById('inlineAffBar');
+    const pctEl = document.getElementById('inlineAffPct');
+    if (bar) { bar.style.width = pct + '%'; bar.style.background = affinityColor(pct); }
+    if (pctEl) { pctEl.textContent = pct + '%'; pctEl.style.color = affinityColor(pct); }
+  }
+}
+
+function saveInlineEnrolado(candidatoId, enroladoPor) {
+  const nombre = document.getElementById('inlineNombre').value.trim();
+  const cedula = document.getElementById('inlineCedula').value.trim();
+  const telefono = document.getElementById('inlineTelefono').value.trim();
+  const password = document.getElementById('inlinePassword').value;
+  const comuna = document.getElementById('inlineComuna').value;
+  const barrio = document.getElementById('inlineBarrio').value;
+  const direccion = document.getElementById('inlineDireccion').value.trim();
+
+  if (!nombre) { toast('Escriba el nombre de la persona', 'error'); return; }
+  if (!cedula) { toast('Escriba la cédula', 'error'); return; }
+  if (!password) { toast('Asigne una contraseña para la persona', 'error'); return; }
+  if (!comuna) { toast('Seleccione la comuna', 'error'); return; }
+  if (!barrio) { toast('Seleccione el barrio / vereda', 'error'); return; }
+
+  // Check duplicate cedula
+  const enrolados = getEnrolados();
+  if (enrolados.find(e => e.cedula === cedula)) {
+    toast('Ya existe un enrolado con esa cédula', 'error'); return;
+  }
+
+  const etags = getEnroladoTags();
+  const newId = uid();
+  enrolados.push({
+    id: newId,
+    candidatoId: candidatoId,
+    nombre: nombre,
+    cedula: cedula,
+    telefono: telefono,
+    comuna: comuna,
+    barrio: barrio,
+    direccion: direccion,
+    enroladoPor: enroladoPor,
+    password: btoa(password)
+  });
+  etags[newId] = [...(window._enrolInlineTags || [])];
+
+  setEnroladoTags(etags);
+  setEnrolados(enrolados);
+
+  // Clear inline form state
+  window._enrolInlineTags = [];
+  selectedEnrolTags = [];
+
+  toast('✅ ' + nombre + ' registrado exitosamente. Usuario: ' + cedula + ' / Contraseña: ' + password);
+  renderApp();
+}
+
+/* ===========================
+   LOGIN RENDER
+   =========================== */
+function renderLogin() {
+  return `
+    <div class="login-wrapper">
+      <div class="login-card">
+        <div class="logo">
+          <div class="logo-icon">🏛️</div>
+          <h1>Empadronamiento Municipal</h1>
+          <p class="sub">Sistema de Registro Ciudadano</p>
+        </div>
+        <div class="form-group">
+          <label>Usuario / Cédula</label>
+          <input type="text" id="loginUser" placeholder="Admin: usuario o Enrolado: cédula" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input type="password" id="loginPass" placeholder="Ingrese su contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+        </div>
+        <button class="btn btn-primary btn-block" onclick="doLogin()" style="padding:12px">Iniciar Sesión</button>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--gray-200);text-align:center">
+          <p style="font-size:12px;color:var(--gray-500);margin-bottom:8px">Usuarios de prueba:</p>
+          <p style="font-size:11px;color:var(--gray-400)">Admin: <strong>admin</strong> / <strong>admin123</strong></p>
+          <p style="font-size:11px;color:var(--gray-400)">Enrolado: <strong>cédula</strong> / <strong>contraseña</strong> asignada al enrolar</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================
+   DASHBOARD
+   =========================== */
+function renderDashboard() {
+  const candidatos = getCandidatos();
+  const enrolados = getEnrolados();
+  const etags = getEnroladoTags();
+
+  let totalAffinity = 0, affinityCount = 0;
+  enrolados.forEach(e => {
+    const c = candidatos.find(x => x.id === e.candidatoId);
+    if (c && c.tags && etags[e.id]) {
+      const pct = calcAffinity(c.tags, etags[e.id]);
+      totalAffinity += pct;
+      affinityCount++;
+    }
+  });
+  const avgAffinity = affinityCount > 0 ? Math.round(totalAffinity / affinityCount) : 0;
+
+  // Check if we're showing an inline report from a dashboard card click
+  const dashReport = window._dashboardReport || null;
+  if (dashReport) {
+    return renderDashboardReport(enrolados, candidatos, etags, dashReport, avgAffinity, affinityCount);
+  }
+
+  const comunasActivas = new Set(enrolados.map(e=>e.comuna).filter(Boolean)).size;
+
+  return `
+    <div class="stats-grid">
+      <div class="stat-card" style="cursor:pointer" onclick="window._dashboardReport={type:'candidatos'};renderApp()" title="Click para ver reporte de candidatos">
+        <div class="stat-icon green">👥</div>
+        <div class="stat-info">
+          <h4>Candidatos</h4>
+          <div class="stat-value">${candidatos.length}</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer" onclick="window._dashboardReport={type:'enrolados'};renderApp()" title="Click para ver reporte de enrolados">
+        <div class="stat-icon blue">📋</div>
+        <div class="stat-info">
+          <h4>Enrolados</h4>
+          <div class="stat-value">${enrolados.length}</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer" onclick="window._dashboardReport={type:'afinidad'};renderApp()" title="Click para ver reporte de afinidad">
+        <div class="stat-icon ${avgAffinity>=80?'green':avgAffinity>=50?'amber':'red'}">🎯</div>
+        <div class="stat-info">
+          <h4>Afinidad Promedio</h4>
+          <div class="stat-value">${avgAffinity}%</div>
+          <div class="stat-sub">${affinityCount} evaluados</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer" onclick="window._dashboardReport={type:'comunas'};renderApp()" title="Click para ver reporte por comunas">
+        <div class="stat-icon amber">🏘️</div>
+        <div class="stat-info">
+          <h4>Comunas Activas</h4>
+          <div class="stat-value">${comunasActivas}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-24">
+      <div class="card-header">
+        <h3>📋 Candidatos Registrados</h3>
+        <button class="btn btn-primary btn-sm" onclick="openCandidatoModal()">+ Nuevo Candidato</button>
+      </div>
+      <div class="card-body">
+        ${candidatos.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No hay candidatos registrados</p>
+          </div>
+        ` : `
+          <div class="cards-grid">
+            ${candidatos.map(c => {
+              const cEnrolados = enrolados.filter(e => e.candidatoId === c.id);
+              return `
+                <div class="mini-card">
+                  <div class="flex-between mb-12">
+                    <h4>${c.nombre}</h4>
+                    <div>
+                      <button class="btn btn-secondary btn-sm" onclick="editCandidato('${c.id}')" title="Editar">✏️</button>
+                    </div>
+                  </div>
+                  <div class="meta">📄 ${c.cedula} &nbsp;|&nbsp; 📞 ${c.telefono||'N/A'}</div>
+                  <div class="meta">🏘️ ${c.comuna||'N/A'} — ${c.barrio||'N/A'}</div>
+                  ${c.tags && c.tags.length ? `<div class="tag-list">${c.tags.map(t => `<span class="tag">${t.trim()}</span>`).join('')}</div>` : ''}
+                  <div class="mt-12" style="display:flex;gap:12px;align-items:center">
+                    <span class="badge badge-blue">Enrolados: ${cEnrolados.length}</span>
+                    <button class="btn btn-primary btn-sm" onclick="goToEnrolamiento('${c.id}')">Ir a Enrolamiento</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================
+   DASHBOARD - REPORTES INLINE
+   =========================== */
+function escHTML(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function renderDashboardReport(enrolados, candidatos, etags, filter, avgAffinity, affinityCount) {
+  let title = '';
+  let subtitle = '';
+  let rowsHTML = '';
+
+  if (filter.type === 'candidatos') {
+    title = '👥 Reporte: Candidatos Registrados';
+    subtitle = candidatos.length + ' candidato(s) con detalle de red';
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>Comuna</th><th>Barrio</th><th>Tags</th><th>Red</th></tr></thead>
+      <tbody>
+        ${candidatos.length === 0 ? '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gray-400)">No hay candidatos registrados</td></tr>' : ''}
+        ${candidatos.map((c, i) => {
+          const cEnrolados = enrolados.filter(e => e.candidatoId === c.id);
+          const totalDeep = deepCountGeneric(enrolados, c.id);
+          return `
+            <tr>
+              <td>${i+1}</td>
+              <td><strong>${c.nombre}</strong></td>
+              <td>${c.cedula}</td>
+              <td>${c.telefono ? waBtnHTML(c.telefono, 'WA') : '-'}</td>
+              <td style="font-size:13px">${c.comuna||'-'}</td>
+              <td style="font-size:13px">${c.barrio||'-'}</td>
+              <td>${c.tags && c.tags.length ? '<div class="tag-list">' + c.tags.map(t => '<span class="tag">' + t.trim() + '</span>').join('') + '</div>' : '-'}</td>
+              <td>
+                <span class="badge badge-blue">${cEnrolados.length} directos</span>
+                ${totalDeep > cEnrolados.length ? '<span class="badge badge-green" style="margin-left:4px">' + totalDeep + ' total</span>' : ''}
+              </td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+
+  } else if (filter.type === 'enrolados') {
+    title = '📋 Reporte: Todos los Enrolados';
+    subtitle = enrolados.length + ' enrolado(s) registrados';
+    const counts = {};
+    enrolados.forEach(e => { counts[e.enroladoPor] = (counts[e.enroladoPor] || 0) + 1; });
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>Comuna</th><th>Barrio</th><th>Dirección</th><th>Afinidad</th><th>Red</th></tr></thead>
+      <tbody>
+        ${enrolados.length === 0 ? '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--gray-400)">No hay enrolados</td></tr>' : ''}
+        ${enrolados.map((e, i) => {
+          const cand = candidatos.find(c => c.id === e.candidatoId);
+          const pct = cand ? calcAffinity(cand.tags || [], etags[e.id] || []) : 0;
+          const subCount = counts[e.id] || 0;
+          return `
+            <tr style="cursor:pointer" onclick="window._dashboardReport={type:'enrolado_detail',id:'${e.id}'};renderApp()">
+              <td>${i+1}</td>
+              <td><strong>${e.nombre}</strong></td>
+              <td>${e.cedula}</td>
+              <td>${e.telefono ? waBtnHTML(e.telefono, 'WA') : '-'}</td>
+              <td style="font-size:12px">${e.comuna||'-'}</td>
+              <td style="font-size:12px">${e.barrio||'-'}</td>
+              <td style="font-size:12px">${e.direccion||'-'}</td>
+              <td>${affinityBadge(pct)}</td>
+              <td>${subCount > 0 ? '<span class="badge badge-green">' + subCount + '</span>' : '<span style="color:var(--gray-400);font-size:12px">0</span>'}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+
+  } else if (filter.type === 'enrolado_detail') {
+    // Delegate to productividad detail report
+    return renderProductividadReport(enrolados, candidatos, { type: 'detail', id: filter.id, name: '' });
+
+  } else if (filter.type === 'afinidad') {
+    title = '🎯 Reporte: Afinidad de Enrolados';
+    subtitle = avgAffinity + '% afinidad promedio — ' + affinityCount + ' evaluados';
+    const affList = [];
+    enrolados.forEach(e => {
+      const c = candidatos.find(x => x.id === e.candidatoId);
+      if (c && c.tags && c.tags.length > 0 && etags[e.id]) {
+        const pct = calcAffinity(c.tags, etags[e.id]);
+        affList.push({ ...e, pct, candidatoNombre: c.nombre });
+      }
+    });
+    affList.sort((a, b) => b.pct - a.pct);
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Candidato</th><th>Barrio</th><th>Teléfono</th><th>Afinidad</th><th>Tags</th></tr></thead>
+      <tbody>
+        ${affList.length === 0 ? '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gray-400)">Sin datos de afinidad</td></tr>' : ''}
+        ${affList.map((a, i) => `
+          <tr style="cursor:pointer" onclick="window._dashboardReport={type:'enrolado_detail',id:'${a.id}'};renderApp()">
+            <td>${i+1}</td>
+            <td><strong>${a.nombre}</strong></td>
+            <td>${a.cedula}</td>
+            <td style="font-size:13px">${a.candidatoNombre}</td>
+            <td style="font-size:13px">${a.barrio||'-'}</td>
+            <td>${a.telefono ? waBtnHTML(a.telefono, 'WA') : '-'}</td>
+            <td>${affinityBadge(a.pct)}</td>
+            <td style="font-size:12px">${(etags[a.id]||[]).length > 0 ? '<div class="tag-list">' + (etags[a.id]||[]).map(t => '<span class="tag">' + t + '</span>').join('') + '</div>' : '-'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table></div>`;
+
+  } else if (filter.type === 'comunas') {
+    title = '🏘️ Reporte: Cobertura por Comunas';
+    const comunaMap = {};
+    enrolados.forEach(e => {
+      if (!e.comuna) return;
+      if (!comunaMap[e.comuna]) comunaMap[e.comuna] = [];
+      comunaMap[e.comuna].push(e);
+    });
+    const comunaEntries = Object.entries(comunaMap).sort((a, b) => b[1].length - a[1].length);
+    subtitle = comunaEntries.length + ' comuna(s) activas';
+    rowsHTML = comunaEntries.map(([comuna, enrs]) => `
+      <div class="card mb-12" style="border-left:4px solid var(--emerald-500)">
+        <div class="card-header" style="padding:12px 16px">
+          <div>
+            <h4 style="font-size:15px">${comuna}</h4>
+            <p style="font-size:12px;color:var(--gray-500)">${enrs.length} enrolado(s) · ${new Set(enrs.map(e=>e.barrio).filter(Boolean)).size} barrio(s)</p>
+          </div>
+          <span class="badge badge-green">${enrs.length}</span>
+        </div>
+        <div class="card-body" style="padding:0;max-height:300px;overflow-y:auto">
+          <table>
+            <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Barrio</th><th>Teléfono</th></tr></thead>
+            <tbody>
+              ${enrs.map((e, i) => `
+                <tr style="cursor:pointer" onclick="window._dashboardReport={type:'enrolado_detail',id:'${e.id}'};renderApp()">
+                  <td>${i+1}</td>
+                  <td><strong>${e.nombre}</strong></td>
+                  <td>${e.cedula}</td>
+                  <td>${e.barrio||'-'}</td>
+                  <td>${e.telefono ? waBtnHTML(e.telefono, 'WA') : '-'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  return `
+    <div class="flex-between mb-16" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-secondary" onclick="window._dashboardReport=null;renderApp()">← Volver al Dashboard</button>
+      <span style="font-size:13px;color:var(--gray-400)">Dashboard > Reporte</span>
+    </div>
+    <div class="card mb-16" style="border:2px solid var(--emerald-300)">
+      <div class="card-header" style="background:var(--emerald-50)">
+        <div>
+          <h3>${title}</h3>
+          <p style="font-size:13px;color:var(--gray-500);margin-top:2px">${subtitle}</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;max-height:70vh;overflow-y:auto">
+        ${rowsHTML}
+      </div>
+    </div>
+  `;
+}
+
+function deepCountGeneric(enrolados, parentId) {
+  const children = enrolados.filter(e => e.enroladoPor === parentId);
+  let total = children.length;
+  children.forEach(c => { total += deepCountGeneric(enrolados, c.id); });
+  return total;
+}
+
+function goToEnrolamiento(candId) {
+  selectedCandidatoId = candId;
+  navigate('enrolamiento');
+}
+
+/* ===========================
+   CANDIDATOS
+   =========================== */
+function renderCandidatos() {
+  const candidatos = getCandidatos();
+  const enrolados = getEnrolados();
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h3>👥 Candidatos (${candidatos.length})</h3>
+        <button class="btn btn-primary btn-sm" onclick="openCandidatoModal()">+ Nuevo Candidato</button>
+      </div>
+      <div class="card-body">
+        ${candidatos.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <p>No hay candidatos registrados. Cree uno para comenzar.</p>
+          </div>
+        ` : `
+          <div class="cards-grid">
+            ${candidatos.map(c => {
+              const count = enrolados.filter(e => e.candidatoId === c.id).length;
+              return `
+                <div class="mini-card">
+                  <div class="flex-between mb-12">
+                    <h4>${c.nombre}</h4>
+                    <div style="display:flex;gap:4px">
+                      <button class="btn btn-secondary btn-sm" onclick="editCandidato('${c.id}')">✏️</button>
+                      <button class="btn btn-danger btn-sm" onclick="deleteCandidato('${c.id}')">🗑️</button>
+                    </div>
+                  </div>
+                  <div class="meta">📄 ${c.cedula} &nbsp;|&nbsp; 📞 ${c.telefono||'N/A'}</div>
+                  <div class="meta">🏘️ ${c.comuna||'N/A'} — ${c.barrio||'N/A'}${c.direccion?' — '+c.direccion:''}</div>
+                  ${c.tags && c.tags.length ? `<div class="tag-list">${c.tags.map(t => `<span class="tag">${t.trim()}</span>`).join('')}</div>` : ''}
+                  <div class="mt-12">
+                    <span class="badge badge-blue">Enrolados: ${count}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function openCandidatoModal(id) {
+  document.getElementById('candId').value = '';
+  document.getElementById('candNombre').value = '';
+  document.getElementById('candCedula').value = '';
+  document.getElementById('candTelefono').value = '';
+  document.getElementById('candDireccion').value = '';
+  document.getElementById('candTags').value = '';
+  populateComunas('candComuna');
+  document.getElementById('candBarrio').innerHTML = '<option value="">Seleccione...</option>';
+  document.getElementById('modalCandidatoTitle').textContent = 'Nuevo Candidato';
+  openModal('modalCandidato');
+}
+
+function editCandidato(id) {
+  const c = getCandidatos().find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('candId').value = c.id;
+  document.getElementById('candNombre').value = c.nombre;
+  document.getElementById('candCedula').value = c.cedula;
+  document.getElementById('candTelefono').value = c.telefono || '';
+  document.getElementById('candDireccion').value = c.direccion || '';
+  document.getElementById('candTags').value = (c.tags || []).join(', ');
+  populateComunas('candComuna');
+  document.getElementById('candComuna').value = c.comuna || '';
+  updateBarrios('candComuna', 'candBarrio');
+  setTimeout(() => { document.getElementById('candBarrio').value = c.barrio || ''; }, 50);
+  document.getElementById('modalCandidatoTitle').textContent = 'Editar Candidato';
+  openModal('modalCandidato');
+}
+
+function saveCandidato() {
+  const id = document.getElementById('candId').value;
+  const nombre = document.getElementById('candNombre').value.trim();
+  const cedula = document.getElementById('candCedula').value.trim();
+  const telefono = document.getElementById('candTelefono').value.trim();
+  const comuna = document.getElementById('candComuna').value;
+  const barrio = document.getElementById('candBarrio').value;
+  const direccion = document.getElementById('candDireccion').value.trim();
+  const tagsStr = document.getElementById('candTags').value.trim();
+  const tags = tagsStr ? tagsStr.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+  if (!nombre || !cedula || !comuna || !barrio) {
+    toast('Complete los campos obligatorios', 'error'); return;
+  }
+
+  const candidatos = getCandidatos();
+  if (id) {
+    const idx = candidatos.findIndex(x => x.id === id);
+    if (idx >= 0) {
+      candidatos[idx] = { ...candidatos[idx], nombre, cedula, telefono, comuna, barrio, direccion, tags };
+    }
+  } else {
+    candidatos.push({ id: uid(), nombre, cedula, telefono, comuna, barrio, direccion, tags });
+  }
+  setCandidatos(candidatos);
+  closeModal('modalCandidato');
+  toast(id ? 'Candidato actualizado' : 'Candidato creado');
+  renderApp();
+}
+
+function deleteCandidato(id) {
+  const enrolados = getEnrolados().filter(e => e.candidatoId === id);
+  if (enrolados.length > 0) {
+    toast('No se puede eliminar: tiene ' + enrolados.length + ' enrolados asociados', 'error');
+    return;
+  }
+  showConfirm('¿Está seguro de eliminar este candidato?', () => {
+    const cs = getCandidatos().filter(c => c.id !== id);
+    setCandidatos(cs);
+    toast('Candidato eliminado');
+    renderApp();
+  });
+}
+
+/* ===========================
+   ENROLAMIENTO
+   =========================== */
+function renderEnrolamiento() {
+  const candidatos = getCandidatos();
+  const enrolados = getEnrolados();
+
+  if (!selectedCandidatoId || !candidatos.find(c => c.id === selectedCandidatoId)) {
+    if (candidatos.length === 0) {
+      return `
+        <div class="card">
+          <div class="card-body">
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <p>No hay candidatos. Cree uno primero.</p>
+              <button class="btn btn-primary mt-16" onclick="navigate('candidatos')">Ir a Candidatos</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+    return `
+      <div class="card mb-24">
+        <div class="card-header"><h3>Seleccione un Candidato</h3></div>
+        <div class="card-body">
+          <div class="candidato-selector">
+            ${candidatos.map(c => `
+              <div class="cand-chip" onclick="selectCandidato('${c.id}')">
+                <strong>${c.nombre}</strong>
+                <span style="color:var(--gray-400);font-size:12px;margin-left:8px">${enrolados.filter(e=>e.candidatoId===c.id).length} enrolados</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  const cand = candidatos.find(c => c.id === selectedCandidatoId);
+  const candEnrolados = enrolados.filter(e => e.candidatoId === selectedCandidatoId);
+  const etags = getEnroladoTags();
+
+  // Build enrolado_por options
+  let enroladoPorOptions = `<option value="${cand.id}">${cand.nombre} (Candidato)</option>`;
+  candEnrolados.forEach(e => {
+    enroladoPorOptions += `<option value="${e.id}">${e.nombre} (Enrolado)</option>`;
+  });
+
+  // Store for modal use
+  window._enroladoPorOptions = enroladoPorOptions;
+  window._candTags = cand.tags || [];
+
+  // Search
+  const searchTerm = window._enrolSearch || '';
+
+  const filtered = searchTerm ? candEnrolados.filter(e =>
+    (e.nombre||'').toLowerCase().includes(searchTerm) ||
+    (e.cedula||'').toLowerCase().includes(searchTerm) ||
+    (e.barrio||'').toLowerCase().includes(searchTerm)
+  ) : candEnrolados;
+
+  return `
+    <div class="card mb-16">
+      <div class="card-body" style="padding:12px 20px">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-secondary btn-sm" onclick="selectedCandidatoId=null;renderApp()">← Volver</button>
+          <h3 style="flex:1">👤 ${cand.nombre}</h3>
+          ${cand.tags && cand.tags.length ? `<div class="tag-list">${cand.tags.map(t => `<span class="tag">${t.trim()}</span>`).join('')}</div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-between mb-16" style="flex-wrap:wrap;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <input type="text" placeholder="🔍 Buscar enrolado..." value="${searchTerm}" oninput="window._enrolSearch=this.value.toLowerCase();renderApp()" style="padding:8px 14px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:14px;width:250px;max-width:100%">
+        <span class="badge badge-blue">${filtered.length} enrolados</span>
+      </div>
+      <button class="btn btn-primary" onclick="openEnroladoModal()">+ Nuevo Enrolado</button>
+    </div>
+
+    <div class="card">
+      <div class="card-body" style="padding:0">
+        ${filtered.length === 0 ? `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No hay enrolados${searchTerm ? ' para esta búsqueda' : ''}</p>
+          </div>
+        ` : `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Cédula</th>
+                  <th>Teléfono</th>
+                  <th>Barrio</th>
+                  <th>Enrolado por</th>
+                  <th>Red</th>
+                  <th>Afinidad</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(e => {
+                  const pct = calcAffinity(cand.tags || [], etags[e.id] || []);
+                  const enroller = e.enroladoPor === cand.id ? cand.nombre : (enrolados.find(x => x.id === e.enroladoPor) || {}).nombre || 'N/A';
+                  const enrollerIsCand = e.enroladoPor === cand.id;
+                  const subCount = enrolados.filter(x => x.enroladoPor === e.id).length;
+                  return `
+                    <tr onclick="viewEnrolado('${e.id}')" style="cursor:pointer">
+                      <td><strong>${e.nombre}</strong></td>
+                      <td>${e.cedula}</td>
+                      <td>${e.telefono ? e.telefono + ' ' + waBtnHTML(e.telefono, 'WA') : '-'}</td>
+                      <td>${e.barrio||'-'}</td>
+                      <td>
+                        ${enroller}
+                        ${enrollerIsCand ? '<span class="enrol-chain-badge">Candidato</span>' : '<span class="enrol-chain-badge">Cadena</span>'}
+                      </td>
+                      <td>${subCount > 0 ? `<span class="badge badge-amber">🔄 ${subCount}</span>` : '<span style="color:var(--gray-400);font-size:12px">0</span>'}</td>
+                      <td>${affinityBadge(pct)}</td>
+                      <td style="white-space:nowrap">
+                        ${subCount > 0 ? `<button class="btn btn-amber btn-sm" onclick="event.stopPropagation();openReasignModal('${e.id}')" title="Reasignar ${subCount} enrolado(s)">🔄 ${subCount}</button>` : ''}
+                        <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();editEnrolado('${e.id}')">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();deleteEnrolado('${e.id}')" title="${subCount > 0 ? 'Tiene '+subCount+' enrolado(s) - reasigne primero' : 'Eliminar'}">🗑️</button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function selectCandidato(id) {
+  selectedCandidatoId = id;
+  window._enrolSearch = '';
+  renderApp();
+}
+
+function openEnroladoModal(editId) {
+  editingEnroladoId = editId || null;
+  const candidatos = getCandidatos();
+  const cand = candidatos.find(c => c.id === selectedCandidatoId);
+  if (!cand) { toast('Seleccione un candidato primero', 'error'); return; }
+
+  document.getElementById('enrCandidatoId').value = cand.id;
+  document.getElementById('enrNombre').value = '';
+  document.getElementById('enrCedula').value = '';
+  document.getElementById('enrTelefono').value = '';
+  document.getElementById('enrPassword').value = '';
+  document.getElementById('enrDireccion').value = '';
+
+  if (editId) {
+    const e = getEnrolados().find(x => x.id === editId);
+    if (e) {
+      document.getElementById('enrNombre').value = e.nombre;
+      document.getElementById('enrCedula').value = e.cedula;
+      document.getElementById('enrTelefono').value = e.telefono || '';
+      document.getElementById('enrDireccion').value = e.direccion || '';
+    }
+  }
+
+  populateComunas('enrComuna');
+  document.getElementById('enrBarrio').innerHTML = '<option value="">Seleccione...</option>';
+
+  if (editId) {
+    const e = getEnrolados().find(x => x.id === editId);
+    if (e) {
+      document.getElementById('enrComuna').value = e.comuna || '';
+      updateBarrios('enrComuna', 'enrBarrio');
+      setTimeout(() => { document.getElementById('enrBarrio').value = e.barrio || ''; }, 50);
+    }
+  }
+
+  // Enrolado por options
+  const enrolados = getEnrolados().filter(e => e.candidatoId === selectedCandidatoId);
+  let opts = `<option value="${cand.id}">${cand.nombre} (Candidato)</option>`;
+  enrolados.forEach(e => {
+    if (editId && e.id === editId) return; // don't show self
+    opts += `<option value="${e.id}">${e.nombre} (Enrolado)</option>`;
+  });
+  document.getElementById('enrEnroladoPor').innerHTML = opts;
+  document.getElementById('enrEnroladoPor').disabled = false;
+
+  if (editId) {
+    const e = getEnrolados().find(x => x.id === editId);
+    if (e) document.getElementById('enrEnroladoPor').value = e.enroladoPor;
+  }
+
+  // Tags
+  const tags = cand.tags || [];
+  const etags = getEnroladoTags();
+  selectedEnrolTags = editId ? (etags[editId] || []) : [];
+
+  const tagGroup = document.getElementById('enrTagsGroup');
+  const tagCheck = document.getElementById('enrTagsCheck');
+  if (tags.length > 0) {
+    tagGroup.style.display = '';
+    tagCheck.innerHTML = tags.map(t => {
+      const isChecked = selectedEnrolTags.includes(t.trim().toLowerCase());
+      return `<div class="tag-check ${isChecked ? 'checked' : ''}" data-tag="${t.trim().toLowerCase()}" onclick="toggleEnrolTag(this)">
+        <span class="check-mark">${isChecked ? '✓' : ''}</span>
+        <span>${t.trim()}</span>
+      </div>`;
+    }).join('');
+    updateAffinityDisplay(tags.length);
+  } else {
+    tagGroup.style.display = 'none';
+  }
+
+  document.getElementById('enrAffinityWrap').style.display = tags.length > 0 ? '' : 'none';
+  openModal('modalEnrolado');
+}
+
+function toggleEnrolTag(el) {
+  event.preventDefault();
+  event.stopPropagation();
+  const tag = el.dataset.tag;
+  if (!tag) return;
+  const idx = selectedEnrolTags.indexOf(tag);
+  if (idx >= 0) {
+    selectedEnrolTags.splice(idx, 1);
+    el.classList.remove('checked');
+    var cm = el.querySelector('.check-mark');
+    if (cm) cm.textContent = '';
+  } else {
+    selectedEnrolTags.push(tag);
+    el.classList.add('checked');
+    var cm = el.querySelector('.check-mark');
+    if (cm) cm.textContent = '✓';
+  }
+  var cand = getCandidatos().find(c => c.id === selectedCandidatoId);
+  if (cand) updateAffinityDisplay((cand.tags || []).length);
+}
+
+function updateAffinityDisplay(totalTags) {
+  if (totalTags === 0) return;
+  const pct = Math.round((selectedEnrolTags.length / totalTags) * 100);
+  const bar = document.getElementById('enrAffinityBar');
+  const pctEl = document.getElementById('enrAffinityPct');
+  bar.style.width = pct + '%';
+  bar.style.background = affinityColor(pct);
+  pctEl.textContent = pct + '%';
+  pctEl.style.color = affinityColor(pct);
+}
+
+function saveEnrolado() {
+  const candidatoId = document.getElementById('enrCandidatoId').value;
+  const nombre = document.getElementById('enrNombre').value.trim();
+  const cedula = document.getElementById('enrCedula').value.trim();
+  const telefono = document.getElementById('enrTelefono').value.trim();
+  const password = document.getElementById('enrPassword').value;
+  const comuna = document.getElementById('enrComuna').value;
+  const barrio = document.getElementById('enrBarrio').value;
+  const direccion = document.getElementById('enrDireccion').value.trim();
+  const enroladoPor = document.getElementById('enrEnroladoPor').value;
+
+  if (!nombre || !cedula || !comuna || !barrio || !enroladoPor) {
+    toast('Complete los campos obligatorios', 'error'); return;
+  }
+  if (!password && !editingEnroladoId) {
+    toast('Asigne una contraseña al enrolado', 'error'); return;
+  }
+
+  const enrolados = getEnrolados();
+  const etags = getEnroladoTags();
+  const hashedPw = password ? btoa(password) : '';
+
+  if (editingEnroladoId) {
+    const idx = enrolados.findIndex(e => e.id === editingEnroladoId);
+    if (idx >= 0) {
+      enrolados[idx] = { ...enrolados[idx], nombre, cedula, telefono, comuna, barrio, direccion, enroladoPor };
+      if (hashedPw) enrolados[idx].password = hashedPw;
+      etags[editingEnroladoId] = [...selectedEnrolTags];
+    }
+    setEnroladoTags(etags);
+    setEnrolados(enrolados);
+    editingEnroladoId = null;
+    closeModal('modalEnrolado');
+    toast('Enrolado actualizado');
+  } else {
+    const newId = uid();
+    enrolados.push({ id: newId, candidatoId, nombre, cedula, telefono, comuna, barrio, direccion, enroladoPor, password: hashedPw });
+    etags[newId] = [...selectedEnrolTags];
+    setEnroladoTags(etags);
+    setEnrolados(enrolados);
+    closeModal('modalEnrolado');
+    toast('Enrolado registrado');
+  }
+  renderApp();
+}
+
+function editEnrolado(id) {
+  openEnroladoModal(id);
+}
+
+function deleteEnrolado(id) {
+  const enrolados = getEnrolados();
+  const target = enrolados.find(e => e.id === id);
+  if (!target) return;
+  const subCount = enrolados.filter(e => e.enroladoPor === id).length;
+  if (subCount > 0) {
+    toast('❌ No se puede eliminar. Tiene ' + subCount + ' persona(s) enrolada(s). Reasigne primero.', 'error');
+    openReasignModal(id);
+    return;
+  }
+  showConfirm('¿Está seguro de eliminar este enrolado?', () => {
+    const es = enrolados.filter(e => e.id !== id);
+    const et = getEnroladoTags();
+    delete et[id];
+    setEnrolados(es);
+    setEnroladoTags(et);
+    toast('Enrolado eliminado');
+    renderApp();
+  });
+}
+
+function viewEnrolado(id) {
+  const enrolados = getEnrolados();
+  const e = enrolados.find(x => x.id === id);
+  if (!e) return;
+  const cand = getCandidatos().find(c => c.id === e.candidatoId);
+  const etags = getEnroladoTags();
+  const tags = etags[e.id] || [];
+  const pct = calcAffinity(cand ? cand.tags : [], tags);
+  const enroller = e.enroladoPor === (cand ? cand.id : '') ? cand.nombre : (enrolados.find(x => x.id === e.enroladoPor) || {}).nombre || 'N/A';
+  const subs = enrolados.filter(x => x.enroladoPor === id);
+
+  document.getElementById('enroladoViewContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div><strong>Nombre:</strong> ${e.nombre}</div>
+      <div><strong>Cédula:</strong> ${e.cedula}</div>
+      <div><strong>Teléfono:</strong> ${e.telefono||'N/A'} ${e.telefono ? waBtnHTML(e.telefono, 'WA') : ''}</div>
+      <div><strong>Comuna:</strong> ${e.comuna||'N/A'}</div>
+      <div><strong>Barrio:</strong> ${e.barrio||'N/A'}</div>
+      <div><strong>Dirección:</strong> ${e.direccion||'N/A'}</div>
+      <div><strong>Candidato:</strong> ${cand ? cand.nombre : 'N/A'}</div>
+      <div><strong>Enrolado por:</strong> ${enroller}</div>
+    </div>
+    ${subs.length > 0 ? `
+      <div class="mt-16">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <strong style="font-size:14px">👥 Personas enroladas por ${e.nombre} (${subs.length})</strong>
+          <button class="btn btn-amber btn-sm" onclick="closeModal('modalEnroladoView');openReasignModal('${id}')">🔄 Reasignar</button>
+        </div>
+        <div class="reassign-list" style="margin:0">
+          ${subs.map((s, i) => `
+            <div class="reassign-item">
+              <span style="color:var(--gray-500);font-size:12px;min-width:24px">${i+1}.</span>
+              <div style="flex:1">
+                <div class="ri-name">${s.nombre}</div>
+                <div class="ri-cc">C.C. ${s.cedula} · ${s.barrio || ''} ${s.telefono ? '· ' + s.telefono : ''}</div>
+              </div>
+              ${s.telefono ? waBtnHTML(s.telefono, 'WA') : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+    ${cand && cand.tags && cand.tags.length ? `
+      <div class="mt-16">
+        <strong>Propuestas:</strong>
+        <div class="tag-list mt-12">
+          ${cand.tags.map(t => {
+            const isActive = tags.includes(t.trim().toLowerCase());
+            return `<span class="tag" style="${isActive ? '' : 'opacity:0.4;text-decoration:line-through'}">${t.trim()}</span>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="mt-12">
+        <strong>Afinidad:</strong> ${affinityBadge(pct)}
+        <div class="affinity-display mt-8">
+          <div class="affinity-bar-bg"><div class="affinity-bar-fill" style="width:${pct}%;background:${affinityColor(pct)}"></div></div>
+        </div>
+      </div>
+    ` : ''}
+  `;
+  openModal('modalEnroladoView');
+}
+
+/* ===========================
+   ADMIN
+   =========================== */
+function renderAdmin() {
+  const session = getSession();
+  if (session.role !== 'superadmin') return '<div class="empty-state"><div class="empty-icon">🔒</div><p>Acceso restringido</p></div>';
+  const admins = getAdmins();
+
+  return `
+    <div class="card">
+      <div class="card-header">
+        <h3>⚙️ Administradores (${admins.length})</h3>
+        <button class="btn btn-primary btn-sm" onclick="openAdminModal()">+ Nuevo Admin</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${admins.map(a => `
+                <tr>
+                  <td><strong>${a.nombre}</strong></td>
+                  <td>${a.username}</td>
+                  <td><span class="badge ${a.role==='superadmin'?'badge-green':'badge-gray'}">${a.role==='superadmin'?'SUPER ADMIN':'ADMIN'}</span></td>
+                  <td style="white-space:nowrap">
+                    <button class="btn btn-secondary btn-sm" onclick="editAdmin('${a.id}')">✏️</button>
+                    ${a.role !== 'superadmin' || admins.filter(x=>x.role==='superadmin').length > 1 ? `
+                      <button class="btn btn-danger btn-sm" onclick="deleteAdmin('${a.id}')">🗑️</button>
+                    ` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function openAdminModal(id) {
+  document.getElementById('admId').value = '';
+  document.getElementById('admNombre').value = '';
+  document.getElementById('admUsername').value = '';
+  document.getElementById('admPassword').value = '';
+  document.getElementById('admRole').value = 'admin';
+  document.getElementById('modalAdminTitle').textContent = 'Nuevo Administrador';
+  openModal('modalAdmin');
+}
+
+function editAdmin(id) {
+  const a = getAdmins().find(x => x.id === id);
+  if (!a) return;
+  document.getElementById('admId').value = a.id;
+  document.getElementById('admNombre').value = a.nombre;
+  document.getElementById('admUsername').value = a.username;
+  document.getElementById('admPassword').value = '';
+  document.getElementById('admRole').value = a.role;
+  document.getElementById('modalAdminTitle').textContent = 'Editar Administrador';
+  openModal('modalAdmin');
+}
+
+function saveAdmin() {
+  const id = document.getElementById('admId').value;
+  const nombre = document.getElementById('admNombre').value.trim();
+  const username = document.getElementById('admUsername').value.trim();
+  const password = document.getElementById('admPassword').value;
+  const role = document.getElementById('admRole').value;
+
+  if (!nombre || !username) { toast('Complete nombre y usuario', 'error'); return; }
+  if (!id && !password) { toast('La contraseña es obligatoria para nuevos admins', 'error'); return; }
+
+  const admins = getAdmins();
+  const existing = admins.find(a => a.username === username && a.id !== id);
+  if (existing) { toast('El nombre de usuario ya existe', 'error'); return; }
+
+  if (id) {
+    const idx = admins.findIndex(a => a.id === id);
+    if (idx >= 0) {
+      admins[idx] = { ...admins[idx], nombre, username, role };
+      if (password) admins[idx].password = btoa(password);
+    }
+  } else {
+    admins.push({ id: uid(), nombre, username, password: btoa(password), role });
+  }
+  setAdmins(admins);
+  closeModal('modalAdmin');
+  toast(id ? 'Admin actualizado' : 'Admin creado');
+  renderApp();
+}
+
+function deleteAdmin(id) {
+  const session = getSession();
+  if (session.id === id) { toast('No puede eliminar su propia cuenta', 'error'); return; }
+  showConfirm('¿Está seguro de eliminar este administrador?', () => {
+    setAdmins(getAdmins().filter(a => a.id !== id));
+    toast('Administrador eliminado');
+    renderApp();
+  });
+}
+
+/* ===========================
+   ANALÍTICAS
+   =========================== */
+let analyticsTab = 'productividad';
+
+function renderAnaliticas() {
+  return `
+    <div class="tabs">
+      <button class="tab-btn ${analyticsTab==='productividad'?'active':''}" onclick="analyticsTab='productividad';window._reportFilter=null;window._mapReportFilter=null;window._affinityReportFilter=null;renderApp()">📊 Productividad</button>
+      <button class="tab-btn ${analyticsTab==='mapa'?'active':''}" onclick="analyticsTab='mapa';window._reportFilter=null;window._mapReportFilter=null;window._affinityReportFilter=null;renderApp()">🗺️ Mapa de Calor</button>
+      <button class="tab-btn ${analyticsTab==='afinidad'?'active':''}" onclick="analyticsTab='afinidad';window._reportFilter=null;window._mapReportFilter=null;window._affinityReportFilter=null;renderApp()">🎯 Afinidad</button>
+    </div>
+    ${analyticsTab === 'productividad' ? renderProductividad() : ''}
+    ${analyticsTab === 'mapa' ? renderMapaCalor() : ''}
+    ${analyticsTab === 'afinidad' ? renderAfinidad() : ''}
+  `;
+}
+
+function renderProductividad() {
+  const candidatos = getCandidatos();
+  const enrolados = getEnrolados();
+
+  // Check if we're showing a report
+  const reportFilter = window._reportFilter || null;
+  if (reportFilter) {
+    return renderProductividadReport(enrolados, candidatos, reportFilter);
+  }
+
+  // Count enrolments by each enroller
+  const counts = {};
+  enrolados.forEach(e => {
+    counts[e.enroladoPor] = (counts[e.enroladoPor] || 0) + 1;
+  });
+
+  // Build list with names - include ALL enrolados (even those with 0)
+  const list = [];
+  candidatos.forEach(c => {
+    list.push({ name: c.nombre, count: counts[c.id] || 0, type: 'candidato', id: c.id });
+  });
+  enrolados.forEach(e => {
+    list.push({ name: e.nombre, count: counts[e.id] || 0, type: 'enrolado', id: e.id, cedula: e.cedula });
+  });
+  list.sort((a, b) => b.count - a.count);
+  const maxCount = list.length > 0 ? list[0].count : 1;
+
+  // Most active (top 15)
+  const mostActive = list.filter(i => i.count > 0).slice(0, 15);
+  // Least active (enrolados who enrolled 0 people)
+  const leastActive = list.filter(i => i.count === 0 && i.type === 'enrolado');
+
+  // Stats
+  const totalEnrolados = enrolados.length;
+  const totalWithActivity = list.filter(i => i.count > 0 && i.type === 'enrolado').length;
+  const totalInactive = leastActive.length;
+  const avgPerActive = totalWithActivity > 0 ? (totalEnrolados / totalWithActivity).toFixed(1) : 0;
+
+  return `
+    <div class="stats-grid mb-24">
+      <div class="stat-card" style="cursor:pointer" onclick="window._reportFilter={type:'active'};renderApp()">
+        <div class="stat-icon green">🔥</div>
+        <div class="stat-info">
+          <h4>Enrolados Activos</h4>
+          <div class="stat-value">${totalWithActivity}</div>
+          <div class="stat-sub">han enrolado al menos 1 persona</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer" onclick="window._reportFilter={type:'inactive'};renderApp()">
+        <div class="stat-icon red">💤</div>
+        <div class="stat-info">
+          <h4>Enrolados Inactivos</h4>
+          <div class="stat-value">${totalInactive}</div>
+          <div class="stat-sub">no han enrolado a nadie</div>
+        </div>
+      </div>
+      <div class="stat-card" style="cursor:pointer" onclick="window._reportFilter={type:'avg'};renderApp()">
+        <div class="stat-icon blue">📊</div>
+        <div class="stat-info">
+          <h4>Promedio Red</h4>
+          <div class="stat-value">${avgPerActive}</div>
+          <div class="stat-sub">personas por enrolado activo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-24">
+      <div class="card-header"><h3>🔥 Enrolados Más Activos</h3><span class="badge badge-green">Top ${mostActive.length}</span></div>
+      <div class="card-body">
+        ${mostActive.length === 0 ? `
+          <div class="empty-state"><div class="empty-icon">📊</div><p>Nadie ha enrolado aún</p></div>
+        ` : `
+          <div class="bar-chart">
+            ${mostActive.map(item => {
+              const pct = Math.round((item.count / maxCount) * 100);
+              const color = item.type === 'candidato' ? 'emerald' : 'blue';
+              const badge = item.type === 'candidato' ? '<span class="enrol-chain-badge" style="background:var(--emerald-100);color:var(--emerald-700)">Candidato</span>' : '<span class="enrol-chain-badge">Enrolado</span>';
+              return `
+                <div class="bar-row" style="cursor:pointer" onclick="window._reportFilter={type:'enroller',id:'${item.id}',name:'${item.name.replace(/'/g,"\\'")}',count:${item.count},enrollerType:'${item.type}'};renderApp()">
+                  <div class="bar-label" title="${item.name} — Click para ver reporte">${item.name} ${badge}</div>
+                  <div class="bar-track">
+                    <div class="bar-fill ${color}" style="width:${pct}%">${item.count}</div>
+                  </div>
+                  <div class="bar-value">${item.count} 👁️</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="mt-16" style="display:flex;gap:16px;font-size:12px;color:var(--gray-500);flex-wrap:wrap">
+            <span>🟢 Candidato</span>
+            <span>🔵 Enrolado (Cadena)</span>
+            <span style="color:var(--blue-500);font-weight:600">👁️ Click en cualquier barra para ver el reporte</span>
+          </div>
+        `}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3>💤 Enrolados Menos Activos (Sin actividad)</h3><span class="badge badge-red">${leastActive.length}</span></div>
+      <div class="card-body" style="padding:0">
+        ${leastActive.length === 0 ? `
+          <div style="text-align:center;padding:32px;color:var(--gray-400)">
+            <div style="font-size:32px;margin-bottom:8px">🎉</div>
+            <p>Todos los enrolados están activos</p>
+          </div>
+        ` : `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Cédula</th>
+                  <th>Barrio</th>
+                  <th>Teléfono</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${leastActive.slice(0, 50).map((item, i) => {
+                  const e = enrolados.find(x => x.id === item.id);
+                  return `
+                    <tr style="cursor:pointer" onclick="window._reportFilter={type:'detail',id:'${item.id}',name:'${item.name.replace(/'/g,"\\'")}'};renderApp()">
+                      <td>${i + 1}</td>
+                      <td><strong>${item.name}</strong></td>
+                      <td>${item.cedula || '-'}</td>
+                      <td>${e ? (e.barrio||'-') : '-'}</td>
+                      <td>${e && e.telefono ? waBtnHTML(e.telefono, 'WA') : '-'}</td>
+                      <td><span class="badge badge-gray">Sin enrolamientos</span></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          ${leastActive.length > 50 ? `<div style="text-align:center;padding:12px;color:var(--gray-400);font-size:13px">... y ${leastActive.length - 50} más</div>` : ''}
+        `}
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================
+   PRODUCTIVIDAD - REPORTES
+   =========================== */
+function renderProductividadReport(enrolados, candidatos, filter) {
+  let title = '';
+  let subtitle = '';
+  let rowsHTML = '';
+
+  // Count enrolments
+  const counts = {};
+  enrolados.forEach(e => { counts[e.enroladoPor] = (counts[e.enroladoPor] || 0) + 1; });
+
+  if (filter.type === 'active') {
+    title = '🔥 Reporte: Enrolados Activos';
+    subtitle = 'Personas que han enrolado al menos 1 persona';
+    const actives = [];
+    const nameMap = {};
+    candidatos.forEach(c => { nameMap[c.id] = { nombre: c.nombre, cedula: c.cedula, type: 'candidato' }; });
+    enrolados.forEach(e => {
+      nameMap[e.id] = { nombre: e.nombre, cedula: e.cedula, type: 'enrolado', telefono: e.telefono, barrio: e.barrio };
+      if (counts[e.id] > 0) actives.push({ id: e.id, nombre: e.nombre, cedula: e.cedula, count: counts[e.id], telefono: e.telefono, barrio: e.barrio });
+    });
+    actives.sort((a, b) => b.count - a.count);
+
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Barrio</th><th>Teléfono</th><th>Enrolados</th><th>Ver Red</th></tr></thead>
+      <tbody>
+        ${actives.map((a, i) => `
+          <tr>
+            <td>${i+1}</td>
+            <td><strong>${a.nombre}</strong></td>
+            <td>${a.cedula}</td>
+            <td>${a.barrio||'-'}</td>
+            <td>${a.telefono ? waBtnHTML(a.telefono, 'WA') : '-'}</td>
+            <td><span class="badge badge-green">${a.count}</span></td>
+            <td><button class="btn btn-secondary btn-sm" onclick="window._reportFilter={type:'enroller',id:'${a.id}',name:'${a.nombre.replace(/'/g,"\\'")}',count:${a.count},enrollerType:'enrolado'};renderApp()">👁️</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table></div>`;
+
+  } else if (filter.type === 'inactive') {
+    title = '💤 Reporte: Enrolados Inactivos';
+    subtitle = 'Personas que no han enrolado a nadie';
+    const inactives = enrolados.filter(e => !counts[e.id] || counts[e.id] === 0);
+    inactives.sort((a, b) => a.nombre.localeCompare(b.nombre));
+
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Barrio</th><th>Dirección</th><th>Teléfono</th></tr></thead>
+      <tbody>
+        ${inactives.map((e, i) => `
+          <tr style="cursor:pointer" onclick="window._reportFilter={type:'detail',id:'${e.id}',name:'${e.nombre.replace(/'/g,"\\'")}'};renderApp()">
+            <td>${i+1}</td>
+            <td><strong>${e.nombre}</strong></td>
+            <td>${e.cedula}</td>
+            <td>${e.barrio||'-'}</td>
+            <td style="font-size:12px">${e.direccion||'-'}</td>
+            <td>${e.telefono ? waBtnHTML(e.telefono, 'WA') : '-'}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table></div>`;
+
+  } else if (filter.type === 'avg') {
+    title = '📊 Reporte: Detalle por Promedio de Red';
+    subtitle = 'Todos los enrolados con su cantidad de enrolados';
+    const allWithCount = enrolados.map(e => ({
+      id: e.id, nombre: e.nombre, cedula: e.cedula, telefono: e.telefono, barrio: e.barrio,
+      count: counts[e.id] || 0
+    })).sort((a, b) => b.count - a.count);
+
+    const avgCount = allWithCount.length > 0 ? (allWithCount.reduce((s, x) => s + x.count, 0) / allWithCount.length) : 0;
+
+    rowsHTML = `
+      <div style="padding:12px 16px;background:var(--blue-50);border-radius:8px;margin-bottom:16px;font-size:14px;color:var(--blue-700)">
+        <strong>${enrolados.length}</strong> enrolados en total · <strong>${avgCount.toFixed(1)}</strong> promedio de red por persona
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Barrio</th><th>Red</th><th>Estado</th><th>Ver</th></tr></thead>
+        <tbody>
+          ${allWithCount.map((a, i) => `
+            <tr>
+              <td>${i+1}</td>
+              <td><strong>${a.nombre}</strong></td>
+              <td>${a.cedula}</td>
+              <td>${a.barrio||'-'}</td>
+              <td><span class="badge ${a.count >= 3 ? 'badge-green' : a.count >= 1 ? 'badge-blue' : 'badge-red'}">${a.count}</span></td>
+              <td>${a.count > 0 ? '<span style="color:var(--emerald-600);font-size:12px;font-weight:600">Activo</span>' : '<span style="color:var(--red-500);font-size:12px;font-weight:600">Inactivo</span>'}</td>
+              <td>
+                ${a.count > 0 ? `<button class="btn btn-secondary btn-sm" onclick="window._reportFilter={type:'enroller',id:'${a.id}',name:'${a.nombre.replace(/'/g,"\\'")}',count:${a.count},enrollerType:'enrolado'};renderApp()">👁️</button>` : ''}
+                <button class="btn btn-secondary btn-sm" onclick="window._reportFilter={type:'detail',id:'${a.id}',name:'${a.nombre.replace(/'/g,"\\'")}'};renderApp()">📋</button>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table></div>`;
+
+  } else if (filter.type === 'enroller') {
+    const subs = enrolados.filter(e => e.enroladoPor === filter.id);
+    const isCand = filter.enrollerType === 'candidato';
+    title = '👤 Reporte de Red: ' + filter.name;
+    subtitle = `${subs.length} persona(s) enrolada(s) directamente — ${isCand ? 'Candidato' : 'Enrolado en cadena'}`;
+
+    // Also find cascading subs (deep count)
+    function deepCount(parentId) {
+      const children = enrolados.filter(e => e.enroladoPor === parentId);
+      let total = children.length;
+      children.forEach(c => { total += deepCount(c.id); });
+      return total;
+    }
+    const deepTotal = deepCount(filter.id);
+
+    const etags = getEnroladoTags();
+    const candId = isCand ? filter.id : (enrolados.find(e => e.id === filter.id) || {}).candidatoId;
+    const cand = candidatos.find(c => c.id === candId);
+
+    rowsHTML = `
+      <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div style="padding:10px 16px;background:var(--emerald-50);border-radius:8px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:var(--emerald-600)">${subs.length}</div>
+          <div style="font-size:11px;color:var(--gray-500)">Directos</div>
+        </div>
+        <div style="padding:10px 16px;background:var(--blue-50);border-radius:8px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:var(--blue-600)">${deepTotal - subs.length}</div>
+          <div style="font-size:11px;color:var(--gray-500)">En cadena (indirectos)</div>
+        </div>
+        <div style="padding:10px 16px;background:var(--amber-50);border-radius:8px;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:var(--amber-600)">${deepTotal}</div>
+          <div style="font-size:11px;color:var(--gray-500)">Total en red</div>
+        </div>
+        ${subs.length > 0 ? `<button class="btn btn-amber btn-sm" style="align-self:center" onclick="closeModal('modalEnroladoView');openReasignModal('${filter.id}')">🔄 Reasignar</button>` : ''}
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Barrio</th><th>Teléfono</th><th>Afinidad</th><th>Su Red</th><th>Ver</th></tr></thead>
+        <tbody>
+          ${subs.length === 0 ? `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--gray-400)">No tiene enrolados directos</td></tr>` : ''}
+          ${subs.map((s, i) => {
+            const sTags = etags[s.id] || [];
+            const pct = cand ? calcAffinity(cand.tags || [], sTags) : 0;
+            const afinColor = pct >= 80 ? 'var(--emerald-600)' : pct >= 50 ? 'var(--amber-600)' : 'var(--red-500)';
+            const afinBg = pct >= 80 ? 'var(--emerald-100)' : pct >= 50 ? 'var(--amber-100)' : 'var(--red-100)';
+            const subCount = enrolados.filter(x => x.enroladoPor === s.id).length;
+            return `
+              <tr style="cursor:pointer" onclick="window._reportFilter={type:'detail',id:'${s.id}',name:'${s.nombre.replace(/'/g,"\\'")}'};renderApp()">
+                <td>${i+1}</td>
+                <td><strong>${s.nombre}</strong>${subCount > 0 ? ` <span style="font-size:11px;color:var(--amber-600);font-weight:600">(+${subCount} en red)</span>` : ''}</td>
+                <td>${s.cedula}</td>
+                <td>${s.barrio||'-'}</td>
+                <td>${s.telefono ? s.telefono + ' ' + waBtnHTML(s.telefono, 'WA') : '-'}</td>
+                <td><span style="padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700;background:${afinBg};color:${afinColor}">${pct}%</span></td>
+                <td>${subCount > 0 ? `<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();window._reportFilter={type:'enroller',id:'${s.id}',name:'${s.nombre.replace(/'/g,"\\'")}',count:${subCount},enrollerType:'enrolado'};renderApp()">👥 ${subCount}</button>` : '<span style="color:var(--gray-400);font-size:12px">0</span>'}</td>
+                <td>📋</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table></div>`;
+
+  } else if (filter.type === 'detail') {
+    const e = enrolados.find(x => x.id === filter.id);
+    if (!e) {
+      return `<div class="empty-state"><div class="empty-icon">❌</div><p>Enrolado no encontrado</p>
+        <button class="btn btn-primary mt-16" onclick="window._reportFilter=null;renderApp()">← Volver</button></div>`;
+    }
+    title = '📋 Detalle: ' + e.nombre;
+    subtitle = 'C.C. ' + e.cedula + (e.telefono ? ' · ' + e.telefono : '');
+    const etags = getEnroladoTags();
+    const tags = etags[e.id] || [];
+    const cand = candidatos.find(c => c.id === e.candidatoId);
+    const pct = cand ? calcAffinity(cand.tags || [], tags) : 0;
+    const enroller = e.enroladoPor === (cand ? cand.id : '') ? (cand ? cand.nombre : 'N/A') : (enrolados.find(x => x.id === e.enroladoPor) || {}).nombre || 'N/A';
+    const directSubs = enrolados.filter(x => x.enroladoPor === e.id);
+    function deepCount2(pid) { const ch = enrolados.filter(x => x.enroladoPor === pid); let t = ch.length; ch.forEach(c => { t += deepCount2(c.id); }); return t; }
+    const totalNetwork = deepCount2(e.id);
+
+    rowsHTML = `
+      <div class="card mb-16" style="border:2px solid var(--emerald-300)">
+        <div class="card-body" style="padding:20px">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap">
+            <div style="width:56px;height:56px;background:linear-gradient(135deg,var(--emerald-500),var(--emerald-700));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:700;flex-shrink:0">
+              ${e.nombre.charAt(0).toUpperCase()}
+            </div>
+            <div style="flex:1">
+              <h3 style="font-size:20px;font-weight:700">${e.nombre}</h3>
+              <p style="font-size:13px;color:var(--gray-500)">C.C. ${e.cedula} ${e.telefono ? '· Tel: ' + e.telefono + ' ' + waBtnHTML(e.telefono, 'WhatsApp') : ''}</p>
+              <p style="font-size:13px;color:var(--gray-500)">📍 ${e.barrio||'-'}, ${e.comuna||'-'} ${e.direccion ? '· ' + e.direccion : ''}</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div style="padding:10px 16px;background:var(--gray-50);border-radius:8px;text-align:center">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Enrolado por</div>
+              <div style="font-size:14px;font-weight:700;color:var(--gray-900)">${enroller}</div>
+            </div>
+            <div style="padding:10px 16px;background:var(--gray-50);border-radius:8px;text-align:center">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Red directa</div>
+              <div style="font-size:14px;font-weight:700;color:var(--gray-900)">${directSubs.length}</div>
+            </div>
+            <div style="padding:10px 16px;background:var(--gray-50);border-radius:8px;text-align:center">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Red total</div>
+              <div style="font-size:14px;font-weight:700;color:var(--gray-900)">${totalNetwork}</div>
+            </div>
+            <div style="padding:10px 16px;background:${pct >= 80 ? 'var(--emerald-50)' : pct >= 50 ? 'var(--amber-50)' : 'var(--red-50)'};border-radius:8px;text-align:center">
+              <div style="font-size:13px;font-weight:600;color:var(--gray-700)">Afinidad</div>
+              <div style="font-size:14px;font-weight:700;color:${pct >= 80 ? 'var(--emerald-600)' : pct >= 50 ? 'var(--amber-600)' : 'var(--red-500)'}">${pct}%</div>
+            </div>
+          </div>
+          ${tags.length > 0 ? `
+            <div style="margin-top:12px">
+              <p style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Propuestas seleccionadas:</p>
+              <div class="tag-list">${tags.map(t => '<span class="tag">' + t + '</span>').join('')}</div>
+            </div>
+          ` : ''}
+          ${cand ? `
+            <div style="margin-top:12px">
+              <p style="font-size:12px;color:var(--gray-500);margin-bottom:6px">Candidato: <strong>${cand.nombre}</strong></p>
+            </div>
+          ` : ''}
+          ${directSubs.length > 0 ? `
+            <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--gray-200)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                <strong style="font-size:14px">👥 Enrolados directos (${directSubs.length})</strong>
+                <button class="btn btn-secondary btn-sm" onclick="window._reportFilter={type:'enroller',id:'${e.id}',name:'${e.nombre.replace(/'/g,"\\'")}',count:${directSubs.length},enrollerType:'enrolado'};renderApp()">Ver reporte completo →</button>
+              </div>
+              <div class="reassign-list" style="margin:0">
+                ${directSubs.slice(0, 10).map((s, i) => `
+                  <div class="reassign-item">
+                    <span style="color:var(--gray-500);font-size:12px;min-width:24px">${i+1}.</span>
+                    <div style="flex:1">
+                      <div class="ri-name">${s.nombre}</div>
+                      <div class="ri-cc">C.C. ${s.cedula} · ${s.barrio || ''} ${s.telefono ? '· ' + s.telefono : ''}</div>
+                    </div>
+                    ${s.telefono ? waBtnHTML(s.telefono, 'WA') : ''}
+                  </div>
+                `).join('')}
+                ${directSubs.length > 10 ? `<div style="padding:8px 14px;font-size:12px;color:var(--gray-500);text-align:center">... y ${directSubs.length - 10} más</div>` : ''}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="flex-between mb-16" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-secondary" onclick="window._reportFilter=null;renderApp()">← Volver a Productividad</button>
+      <span style="font-size:13px;color:var(--gray-400)">Analíticas > Productividad > Reporte</span>
+    </div>
+    <div class="card mb-16" style="border:2px solid var(--emerald-300)">
+      <div class="card-header" style="background:var(--emerald-50)">
+        <div>
+          <h3>${title}</h3>
+          <p style="font-size:13px;color:var(--gray-500);margin-top:2px">${subtitle}</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;max-height:70vh;overflow-y:auto">
+        ${rowsHTML}
+      </div>
+    </div>
+  `;
+}
+
+function renderMapaCalor() {
+  const enrolados = getEnrolados();
+  const mapTab = window._mapTab || 'barrio';
+  const mapReportFilter = window._mapReportFilter || null;
+
+  // If showing a report, render it
+  if (mapReportFilter) {
+    return renderMapaReport(enrolados, mapReportFilter);
+  }
+
+  // Count by barrio (full name, no truncation) + track enrolado IDs
+  const barrioCounts = {};
+  const barrioEnroladoIds = {};
+  enrolados.forEach(e => {
+    if (e.barrio) {
+      const key = (e.comuna || '') + ' > ' + e.barrio;
+      barrioCounts[key] = (barrioCounts[key] || 0) + 1;
+      if (!barrioEnroladoIds[key]) barrioEnroladoIds[key] = [];
+      barrioEnroladoIds[key].push(e.id);
+    }
+  });
+  const barrioList = Object.entries(barrioCounts).sort((a, b) => b[1] - a[1]);
+  const maxBarrio = barrioList.length > 0 ? barrioList[0][1] : 1;
+
+  // Group by "calle + carrera" = zona caliente
+  // Extract: Cra 11 N 13 from "Cra 11 N 13 17" (street + number + N/# + cross number)
+  function extractStreet(direccion) {
+    if (!direccion) return null;
+    // Match: type + number + N/# + cross number (e.g., "Cra 11 N 13" from "Cra 11 N 13 17")
+    const m = direccion.match(/^(Cra|Cl|Calle|Carrera|Trans|Transversal|Diag|Diagonal|Av|Avenida)\s*(\d+)\s*(?:[Nn](?:\s*o\.?)?|#)\s*(\d+)/i);
+    if (m) {
+      const type = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+      return type + ' ' + m[2] + ' N ' + m[3];
+    }
+    // Fallback: just type + number (e.g., "Av 43")
+    const m2 = direccion.match(/^(Cra|Cl|Calle|Carrera|Trans|Transversal|Diag|Diagonal|Av|Avenida)\s*(\d+)/i);
+    if (m2) {
+      const type = m2[1].charAt(0).toUpperCase() + m2[1].slice(1).toLowerCase();
+      return type + ' ' + m2[2];
+    }
+    return null;
+  }
+
+  // Build street groups + track enrolado IDs
+  const streetGroups = {};
+  const streetEnroladoIds = {};
+  enrolados.forEach(e => {
+    const street = extractStreet(e.direccion);
+    if (street) {
+      if (!streetGroups[street]) {
+        streetGroups[street] = 0;
+        streetEnroladoIds[street] = [];
+      }
+      // Only count unique enrolados (not duplicate addresses)
+      if (!streetEnroladoIds[street].includes(e.id)) {
+        streetEnroladoIds[street].push(e.id);
+        streetGroups[street]++;
+      }
+    }
+  });
+  const streetList = Object.entries(streetGroups).sort((a, b) => b[1] - a[1]);
+  const maxStreet = streetList.length > 0 ? streetList[0][1] : 1;
+
+  function esc(s) { return (s||'').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+
+  return `
+    <div class="tabs" style="margin-bottom:16px">
+      <button class="tab-btn ${mapTab==='barrio'?'active':''}" onclick="window._mapTab='barrio';window._mapReportFilter=null;window._affinityReportFilter=null;renderApp()">🏘️ Por Barrio</button>
+      <button class="tab-btn ${mapTab==='direccion'?'active':''}" onclick="window._mapTab='direccion';window._mapReportFilter=null;window._affinityReportFilter=null;renderApp()">📍 Por Calle (Zona Caliente)</button>
+    </div>
+
+    ${mapTab === 'barrio' ? `
+      <div class="card">
+        <div class="card-header">
+          <h3>🏘️ Densidad por Barrio</h3>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge badge-green">${barrioList.length} barrios</span>
+            <span style="font-size:11px;color:var(--gray-400)">👁️ Click para ver enrolados</span>
+          </div>
+        </div>
+        <div class="card-body">
+          ${barrioList.length === 0 ? `
+            <div class="empty-state"><div class="empty-icon">🏘️</div><p>No hay datos territoriales</p></div>
+          ` : `
+            <div class="chart-container">
+              ${barrioList.slice(0, 50).map(([name, count]) => {
+                const pct = Math.round((count / maxBarrio) * 100);
+                const intensity = pct >= 70 ? 'green-heat' : pct >= 40 ? 'green-heat-med' : 'green-heat-light';
+                const parts = name.split(' > ');
+                const comuna = esc(parts[0]);
+                const barrio = esc(parts[1] || parts[0]);
+                return `
+                  <div class="density-item" onclick="window._mapReportFilter={type:'barrio',comuna:'${comuna}',barrio:'${barrio}',label:'${esc(name)}'};renderApp()" title="${name} — ${count} enrolado(s) — Click para ver reporte">
+                    <div class="density-label">${name}</div>
+                    <div class="density-bar"><div class="density-fill ${intensity}" style="width:${pct}%"></div></div>
+                    <div class="density-count">${count} 👁️</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    ` : `
+      <div class="card">
+        <div class="card-header">
+          <h3>📍 Zonas Calientes por Calle</h3>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge badge-blue">${streetList.length} zonas</span>
+            <span style="font-size:11px;color:var(--gray-400)">👁️ Click para ver enrolados</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px">Agrupa por calle y carrera (ej: Cra 11 N 13). Coincidencias indican alta concentración de enrolados en la zona.</p>
+          ${streetList.length === 0 ? `
+            <div class="empty-state"><div class="empty-icon">📍</div><p>No hay direcciones registradas</p></div>
+          ` : `
+            <div class="chart-container">
+              ${streetList.slice(0, 40).map(([street, count]) => {
+                const pct = Math.round((count / maxStreet) * 100);
+                const heat = count >= 4 ? 'red-heat' : count >= 3 ? 'amber-heat' : count >= 2 ? 'green-heat' : 'green-heat-light';
+                const tagLabel = count >= 4 ? '🔥 Muy caliente' : count >= 3 ? '🟠 Caliente' : count >= 2 ? '🟢 Concentrado' : '⚪ Aislado';
+                return `
+                  <div class="density-item" onclick="window._mapReportFilter={type:'street',street:'${esc(street)}'};renderApp()" title="${street} — ${count} enrolado(s) — Click para ver reporte">
+                    <div class="density-label">${street} <span class="density-tag calle">${count}</span></div>
+                    <div class="density-bar"><div class="density-fill ${heat}" style="width:${Math.max(pct, 8)}%"></div></div>
+                    <div class="density-count">${tagLabel} 👁️</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      </div>
+    `}
+  `;
+}
+
+/* ===========================
+   MAPA DE CALOR - REPORTES
+   =========================== */
+function renderMapaReport(enrolados, filter) {
+  let title = '';
+  let subtitle = '';
+  let rowsHTML = '';
+  const etags = getEnroladoTags();
+  const candidatos = getCandidatos();
+
+  function extractStreet(direccion) {
+    if (!direccion) return null;
+    const m = direccion.match(/^(Cra|Cl|Calle|Carrera|Trans|Transversal|Diag|Diagonal|Av|Avenida)\s*(\d+)\s*(?:[Nn](?:\s*o\.?)?|#)\s*(\d+)/i);
+    if (m) {
+      const type = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+      return type + ' ' + m[2] + ' N ' + m[3];
+    }
+    const m2 = direccion.match(/^(Cra|Cl|Calle|Carrera|Trans|Transversal|Diag|Diagonal|Av|Avenida)\s*(\d+)/i);
+    if (m2) {
+      const type = m2[1].charAt(0).toUpperCase() + m2[1].slice(1).toLowerCase();
+      return type + ' ' + m2[2];
+    }
+    return null;
+  }
+
+  if (filter.type === 'barrio') {
+    title = '🏘️ Enrolados en: ' + filter.label;
+    subtitle = 'Barrio: ' + filter.barrio + ' — Comuna: ' + filter.comuna;
+    const matched = enrolados.filter(e => e.barrio === filter.barrio && (e.comuna || '') === filter.comuna);
+    matched.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || ''));
+
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Dirección</th><th>Teléfono</th><th>Enrolado por</th><th>Red</th><th>Afinidad</th></tr></thead>
+      <tbody>
+        ${matched.map((e, i) => {
+          const cand = candidatos.find(c => c.id === e.candidatoId);
+          const pct = cand ? calcAffinity(cand.tags || [], etags[e.id] || []) : 0;
+          const enroller = e.enroladoPor === (cand ? cand.id : '') ? (cand ? cand.nombre : 'N/A') : (enrolados.find(x => x.id === e.enroladoPor) || {}).nombre || 'N/A';
+          const subCount = enrolados.filter(x => x.enroladoPor === e.id).length;
+          return `
+            <tr>
+              <td>${i+1}</td>
+              <td><strong>${e.nombre}</strong></td>
+              <td>${e.cedula}</td>
+              <td style="font-size:12px">${e.direccion || '-'}</td>
+              <td>${e.telefono ? waBtnHTML(e.telefono, 'WA') : '-'}</td>
+              <td style="font-size:13px">${enroller}</td>
+              <td>${subCount > 0 ? '<span class="badge badge-amber">' + subCount + '</span>' : '<span style="color:var(--gray-400);font-size:12px">0</span>'}</td>
+              <td>${affinityBadge(pct)}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+
+  } else if (filter.type === 'street') {
+    title = '📍 Enrolados en zona: ' + filter.street;
+    subtitle = 'Coincidencia por calle y carrera (cruce)';
+    // Match enrolados whose extracted street equals the filter
+    const matched = enrolados.filter(e => extractStreet(e.direccion) === filter.street);
+    matched.sort((a, b) => (a.direccion || '').localeCompare(b.direccion || ''));
+
+    rowsHTML = `<div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Dirección Completa</th><th>Barrio</th><th>Teléfono</th><th>Enrolado por</th><th>Red</th></tr></thead>
+      <tbody>
+        ${matched.map((e, i) => {
+          const cand = candidatos.find(c => c.id === e.candidatoId);
+          const enroller = e.enroladoPor === (cand ? cand.id : '') ? (cand ? cand.nombre : 'N/A') : (enrolados.find(x => x.id === e.enroladoPor) || {}).nombre || 'N/A';
+          const subCount = enrolados.filter(x => x.enroladoPor === e.id).length;
+          return `
+            <tr>
+              <td>${i+1}</td>
+              <td><strong>${e.nombre}</strong></td>
+              <td>${e.cedula}</td>
+              <td style="font-size:12px"><strong>${e.direccion || '-'}</strong></td>
+              <td>${e.barrio || '-'}</td>
+              <td>${e.telefono ? waBtnHTML(e.telefono, 'WA') : '-'}</td>
+              <td style="font-size:13px">${enroller}</td>
+              <td>${subCount > 0 ? '<span class="badge badge-amber">' + subCount + '</span>' : '<span style="color:var(--gray-400);font-size:12px">0</span>'}</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+  }
+
+  return `
+    <div class="flex-between mb-16" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-secondary" onclick="window._mapReportFilter=null;renderApp()">← Volver a Densidad</button>
+      <span style="font-size:13px;color:var(--gray-400)">Analíticas > Mapa de Calor > Reporte</span>
+    </div>
+    <div class="card mb-16" style="border:2px solid var(--emerald-300)">
+      <div class="card-header" style="background:var(--emerald-50)">
+        <div>
+          <h3>${title}</h3>
+          <p style="font-size:13px;color:var(--gray-500);margin-top:2px">${subtitle}</p>
+        </div>
+        <span class="badge badge-green">${rowsHTML ? (filter.type === 'barrio' ? enrolados.filter(e => e.barrio === filter.barrio).length : enrolados.filter(e => extractStreet(e.direccion) === filter.street).length) : 0} enrolados</span>
+      </div>
+      <div class="card-body" style="padding:0;max-height:70vh;overflow-y:auto">
+        ${rowsHTML}
+      </div>
+    </div>
+  `;
+}
+
+function renderAfinidad() {
+  const candidatos = getCandidatos();
+  const enrolados = getEnrolados();
+  const etags = getEnroladoTags();
+
+  // Check if we're showing a report from clicking a bar
+  const affinityFilter = window._affinityReportFilter || null;
+  if (affinityFilter) {
+    return renderAfinidadReport(enrolados, candidatos, etags, affinityFilter);
+  }
+
+  const affinities = [];
+  enrolados.forEach(e => {
+    const c = candidatos.find(x => x.id === e.candidatoId);
+    if (c && c.tags && c.tags.length > 0 && etags[e.id]) {
+      const pct = calcAffinity(c.tags, etags[e.id]);
+      affinities.push({ nombre: e.nombre, cedula: e.cedula, candidato: c.nombre, pct, id: e.id, candidatoId: c.id });
+    }
+  });
+
+  const total = affinities.length;
+  const buckets = {
+    '80-100%': affinities.filter(a => a.pct >= 80).length,
+    '60-79%': affinities.filter(a => a.pct >= 60 && a.pct < 80).length,
+    '40-59%': affinities.filter(a => a.pct >= 40 && a.pct < 60).length,
+    '20-39%': affinities.filter(a => a.pct >= 20 && a.pct < 40).length,
+    '0-19%': affinities.filter(a => a.pct < 20).length,
+  };
+  const maxBucket = Math.max(...Object.values(buckets), 1);
+
+  const topAffine = [...affinities].sort((a, b) => b.pct - a.pct).slice(0, 20);
+
+  const colors = {
+    '80-100%': '#059669',
+    '60-79%': '#34d399',
+    '40-59%': '#fbbf24',
+    '20-39%': '#f97316',
+    '0-19%': '#ef4444'
+  };
+
+  return `
+    <div class="card mb-24">
+      <div class="card-header"><h3>🎯 Distribución de Afinidad (${total} evaluados)</h3></div>
+      <div class="card-body">
+        ${total === 0 ? `
+          <div class="empty-state"><div class="empty-icon">🎯</div><p>No hay datos de afinidad</p></div>
+        ` : `
+          <div class="stacked-bar-container">
+            <div class="stacked-row">
+              <div style="width:100px"></div>
+              <div class="stacked-track" style="height:40px">
+                ${Object.entries(buckets).map(([label, count]) => {
+                  const pct = total > 0 ? (count / total * 100) : 0;
+                  return `<div class="stacked-seg" style="width:${pct}%;background:${colors[label]};cursor:pointer" title="${label}: ${count} — Click para ver reporte" onclick="window._affinityReportFilter={range:'${label}'};renderApp()">${pct >= 5 ? count : ''}</div>`;
+                }).join('')}
+              </div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:16px;margin-top:8px;flex-wrap:wrap">
+              ${Object.entries(buckets).map(([label, count]) => `
+                <span style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--gray-600);cursor:pointer" title="Click para ver reporte" onclick="window._affinityReportFilter={range:'${label}'};renderApp()">
+                  <span style="width:10px;height:10px;border-radius:2px;background:${colors[label]};display:inline-block"></span>
+                  ${label}: ${count}
+                </span>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="mt-24">
+            <h4 style="font-size:14px;font-weight:700;margin-bottom:12px;color:var(--gray-700)">Distribución Detallada</h4>
+            <div class="bar-chart">
+              ${Object.entries(buckets).map(([label, count]) => {
+                const pct = Math.round((count / maxBucket) * 100);
+                return `
+                  <div class="bar-row" style="cursor:pointer" onclick="window._affinityReportFilter={range:'${label}'};renderApp()" title="${label}: ${count} enrolado(s) — Click para ver reporte">
+                    <div class="bar-label">${label}</div>
+                    <div class="bar-track">
+                      <div class="bar-fill" style="width:${pct}%;background:${colors[label]}">${count}</div>
+                    </div>
+                    <div class="bar-value">${count} 👁️</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="mt-16" style="display:flex;gap:16px;font-size:12px;color:var(--gray-500);flex-wrap:wrap">
+              <span style="color:var(--blue-500);font-weight:600">👁️ Click en cualquier barra para ver el reporte de ese rango</span>
+            </div>
+          </div>
+        `}
+      </div>
+    </div>
+
+    ${topAffine.length > 0 ? `
+      <div class="card">
+        <div class="card-header"><h3>🏆 Top Enrolados por Afinidad</h3></div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Nombre</th>
+                  <th>Cédula</th>
+                  <th>Candidato</th>
+                  <th>Afinidad</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${topAffine.map((a, i) => `
+                  <tr style="cursor:pointer" onclick="window._affinityReportFilter={range:'detail',id:'${a.id}'};renderApp()" title="Click para ver detalle">
+                    <td><strong>${i + 1}</strong></td>
+                    <td>${a.nombre}</td>
+                    <td>${a.cedula}</td>
+                    <td>${a.candidato}</td>
+                    <td>${affinityBadge(a.pct)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+
+/* ===========================
+   AFINIDAD - REPORTES
+   =========================== */
+function renderAfinidadReport(enrolados, candidatos, etags, filter) {
+  let title = '';
+  let subtitle = '';
+  let rowsHTML = '';
+  const counts = {};
+  enrolados.forEach(e => { counts[e.enroladoPor] = (counts[e.enroladoPor] || 0) + 1; });
+
+  if (filter.range === 'detail') {
+    // Show individual enrolado detail - delegate to productividad detail
+    return renderProductividadReport(enrolados, candidatos, { type: 'detail', id: filter.id, name: '' });
+  }
+
+  const bucketRanges = {
+    '80-100%': [80, 100],
+    '60-79%': [60, 79],
+    '40-59%': [40, 59],
+    '20-39%': [20, 39],
+    '0-19%': [0, 19]
+  };
+
+  const [minPct, maxPct] = bucketRanges[filter.range] || [0, 100];
+
+  const matched = [];
+  enrolados.forEach(e => {
+    const c = candidatos.find(x => x.id === e.candidatoId);
+    if (c && c.tags && c.tags.length > 0 && etags[e.id]) {
+      const pct = calcAffinity(c.tags, etags[e.id]);
+      if (pct >= minPct && pct <= maxPct) {
+        matched.push({ ...e, pct, candidatoNombre: c.nombre, candId: c.id });
+      }
+    }
+  });
+  matched.sort((a, b) => b.pct - a.pct);
+
+  title = '🎯 Reporte: Afinidad ' + filter.range;
+  subtitle = matched.length + ' enrolado(s) con afinidad entre ' + minPct + '% y ' + maxPct + '%';
+
+  rowsHTML = `
+    <div style="display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+      <div style="padding:10px 16px;background:var(--emerald-50);border-radius:8px;text-align:center">
+        <div style="font-size:22px;font-weight:800;color:var(--emerald-600)">${matched.length}</div>
+        <div style="font-size:11px;color:var(--gray-500)">En rango ${filter.range}</div>
+      </div>
+      <div style="padding:10px 16px;background:var(--blue-50);border-radius:8px;text-align:center">
+        <div style="font-size:22px;font-weight:800;color:var(--blue-600)">${matched.length > 0 ? matched.reduce((s, a) => s + a.pct, 0) : 0}</div>
+        <div style="font-size:11px;color:var(--gray-500)">Suma afinidad</div>
+      </div>
+      <div style="padding:10px 16px;background:var(--amber-50);border-radius:8px;text-align:center">
+        <div style="font-size:22px;font-weight:800;color:var(--amber-600)">${matched.length > 0 ? Math.round(matched.reduce((s, a) => s + a.pct, 0) / matched.length) : 0}%</div>
+        <div style="font-size:11px;color:var(--gray-500)">Promedio del rango</div>
+      </div>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Nombre</th><th>Cédula</th><th>Candidato</th><th>Barrio</th><th>Teléfono</th><th>Afinidad</th><th>Tags</th><th>Red</th><th>Ver</th></tr></thead>
+      <tbody>
+        ${matched.length === 0 ? '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--gray-400)">No hay enrolados en este rango</td></tr>' : ''}
+        ${matched.map((a, i) => {
+          const subCount = counts[a.id] || 0;
+          return `
+            <tr style="cursor:pointer" onclick="window._affinityReportFilter={range:'detail',id:'${a.id}'};renderApp()">
+              <td>${i+1}</td>
+              <td><strong>${a.nombre}</strong></td>
+              <td>${a.cedula}</td>
+              <td style="font-size:13px">${a.candidatoNombre}</td>
+              <td style="font-size:13px">${a.barrio||'-'}</td>
+              <td>${a.telefono ? waBtnHTML(a.telefono, 'WA') : '-'}</td>
+              <td>${affinityBadge(a.pct)}</td>
+              <td style="font-size:12px">${(etags[a.id]||[]).length > 0 ? '<div class="tag-list">' + (etags[a.id]||[]).map(t => '<span class="tag">' + t + '</span>').join('') + '</div>' : '-'}</td>
+              <td>${subCount > 0 ? '<span class="badge badge-amber">' + subCount + '</span>' : '<span style="color:var(--gray-400);font-size:12px">0</span>'}</td>
+              <td>📋</td>
+            </tr>
+          `;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+
+  return `
+    <div class="flex-between mb-16" style="flex-wrap:wrap;gap:8px">
+      <button class="btn btn-secondary" onclick="window._affinityReportFilter=null;renderApp()">← Volver a Afinidad</button>
+      <span style="font-size:13px;color:var(--gray-400)">Analíticas > Afinidad > Reporte</span>
+    </div>
+    <div class="card mb-16" style="border:2px solid var(--emerald-300)">
+      <div class="card-header" style="background:var(--emerald-50)">
+        <div>
+          <h3>${title}</h3>
+          <p style="font-size:13px;color:var(--gray-500);margin-top:2px">${subtitle}</p>
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;max-height:70vh;overflow-y:auto">
+        ${rowsHTML}
+      </div>
+    </div>
+  `;
+}
+
+/* ===========================
+   EDITAR ENROLADO (Enrolado View)
+   =========================== */
+function renderEditarEnrolado(session) {
+  const enrolados = getEnrolados();
+  const me = enrolados.find(e => e.id === session.id);
+  if (!me) return '<div class="empty-state"><div class="empty-icon">❌</div><p>Cuenta no encontrada</p></div>';
+  const editId = window._editEnroladoId;
+  if (!editId) return '<div class="empty-state"><div class="empty-icon">❌</div><p>No se seleccionó enrolado</div><div style="text-align:center"><button class="btn btn-primary mt-16" onclick="navigate(\'mis_enrolados\')">Volver</button></div>';
+  const target = enrolados.find(e => e.id === editId && e.enroladoPor === me.id);
+  if (!target) return '<div class="empty-state"><div class="empty-icon">❌</div><p>Enrolado no encontrado o no pertenece a su red</p><div style="text-align:center"><button class="btn btn-primary mt-16" onclick="navigate(\'mis_enrolados\')">Volver</button></div>';
+
+  const cand = getCandidatos().find(c => c.id === me.candidatoId);
+  const tags = cand ? (cand.tags || []) : [];
+  const etags = getEnroladoTags();
+  const targetTags = etags[target.id] || [];
+  if (!window._editTags) window._editTags = [...targetTags];
+  selectedEnrolTags = window._editTags;
+
+  let tagsHTML = '';
+  if (tags.length > 0) {
+    tagsHTML = `<div class="form-group">
+      <label>Propuestas con las que está de acuerdo</label>
+      <div class="tag-check-group">${tags.map(t => {
+        const isChecked = window._editTags.includes(t.trim().toLowerCase());
+        return `<div class="tag-check ${isChecked?'checked':''}" data-tag="${t.trim().toLowerCase()}" onclick="toggleInlineTag(this)">
+          <span class="check-mark">${isChecked?'✓':''}</span><span>${t.trim()}</span></div>`;
+      }).join('')}</div></div>`;
+  }
+
+  return `
+    <div style="max-width:700px;margin:0 auto">
+      <button class="btn btn-secondary mb-16" onclick="navigate('mis_enrolados')">← Volver a Mis Enrolados</button>
+      <div class="card" style="border:2px solid var(--emerald-400)">
+        <div class="card-header" style="background:var(--emerald-50)">
+          <h3>✏️ Editar: ${target.nombre}</h3>
+          ${target.telefono ? waBtnHTML(target.telefono, 'WhatsApp') : ''}
+        </div>
+        <div class="card-body">
+          <div class="form-group"><label>Nombre Completo *</label>
+            <input type="text" id="editEnrNombre" value="${target.nombre}"></div>
+          <div class="form-row">
+            <div class="form-group"><label>Cédula</label>
+              <input type="text" value="${target.cedula}" disabled style="background:var(--gray-100)"></div>
+            <div class="form-group"><label>Teléfono</label>
+              <input type="text" id="editEnrTelefono" value="${target.telefono || ''}"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Comuna *</label>
+              <select id="editEnrComuna" onchange="updateBarrios('editEnrComuna','editEnrBarrio')">
+                <option value="">Seleccione...</option>
+                ${Object.keys(TERRITORIES).map(c => '<option value="'+c+'" '+(c===target.comuna?'selected':'')+'>'+c+'</option>').join('')}
+              </select></div>
+            <div class="form-group"><label>Barrio *</label>
+              <select id="editEnrBarrio">
+                ${target.comuna && TERRITORIES[target.comuna] ? TERRITORIES[target.comuna].map(b => '<option value="'+b+'" '+(b===target.barrio?'selected':'')+'>'+b+'</option>').join('') : '<option value="">Seleccione...</option>'}
+              </select></div>
+          </div>
+          <div class="form-group"><label>Dirección</label>
+            <input type="text" id="editEnrDireccion" value="${target.direccion || ''}"></div>
+          ${tagsHTML}
+          <div style="margin-top:20px;display:flex;gap:12px;justify-content:flex-end">
+            <button class="btn btn-secondary" onclick="navigate('mis_enrolados')">Cancelar</button>
+            <button class="btn btn-primary" onclick="saveEditInlineEnrolado('${target.id}','${me.id}')">💾 Guardar Cambios</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function saveEditInlineEnrolado(targetId, myId) {
+  const nombre = document.getElementById('editEnrNombre').value.trim();
+  const telefono = document.getElementById('editEnrTelefono').value.trim();
+  const comuna = document.getElementById('editEnrComuna').value;
+  const barrio = document.getElementById('editEnrBarrio').value;
+  const direccion = document.getElementById('editEnrDireccion').value.trim();
+  if (!nombre || !comuna || !barrio) { toast('Complete los campos obligatorios', 'error'); return; }
+
+  const enrolados = getEnrolados();
+  const idx = enrolados.findIndex(e => e.id === targetId);
+  if (idx < 0) return;
+  enrolados[idx] = { ...enrolados[idx], nombre, telefono, comuna, barrio, direccion };
+  setEnrolados(enrolados);
+
+  const etags = getEnroladoTags();
+  etags[targetId] = [...(window._editTags || [])];
+  setEnroladoTags(etags);
+
+  window._editEnroladoId = null;
+  window._editTags = [];
+  selectedEnrolTags = [];
+  toast('Enrolado actualizado correctamente');
+  navigate('mis_enrolados');
+}
+
+function deleteInlineEnrolado(id) {
+  const enrolados = getEnrolados();
+  const target = enrolados.find(e => e.id === id);
+  if (!target) return;
+  const subCount = enrolados.filter(e => e.enroladoPor === id).length;
+  if (subCount > 0) {
+    toast('❌ No se puede eliminar. Tiene ' + subCount + ' persona(s) enrolada(s). Reasigne primero.', 'error');
+    openReasignModal(id);
+    return;
+  }
+  showConfirm('¿Está seguro de eliminar este enrolado?', () => {
+    const es = enrolados.filter(e => e.id !== id);
+    const et = getEnroladoTags();
+    delete et[id];
+    setEnrolados(es);
+    setEnroladoTags(et);
+    toast('Enrolado eliminado');
+    renderApp();
+  });
+}
+
+/* ===========================
+   REASIGNACIÓN DE ENROLADOS
+   =========================== */
+function openReasignModal(enroladoId) {
+  const enrolados = getEnrolados();
+  const candidatos = getCandidatos();
+  const target = enrolados.find(e => e.id === enroladoId);
+  if (!target) return;
+
+  const subs = enrolados.filter(e => e.enroladoPor === enroladoId);
+  if (subs.length === 0) {
+    toast('Este enrolado no tiene personas enroladas', 'info');
+    return;
+  }
+
+  const cand = candidatos.find(c => c.id === target.candidatoId);
+  const session = getSession();
+  const isAdmin = session && (session.role === 'admin' || session.role === 'superadmin');
+
+  // Build recipient options: candidato + other enrolados from same candidato (excluding target and subs)
+  let recipOptions = '';
+  if (cand) {
+    recipOptions += `<option value="${cand.id}">${cand.nombre} (Candidato)</option>`;
+  }
+  // If admin, show all enrolados from same candidato
+  // If enrolado, show only their own id as option (enrolado can only reassign to themselves or the candidate)
+  if (isAdmin) {
+    enrolados.forEach(e => {
+      if (e.id === enroladoId) return;
+      if (subs.find(s => s.id === e.id)) return;
+      if (e.candidatoId === target.candidatoId) {
+        recipOptions += `<option value="${e.id}">${e.nombre} (C.C. ${e.cedula})</option>`;
+      }
+    });
+  } else {
+    // Enrolado: can reassign to themselves or the candidate only
+    if (cand) {
+      // Already added candidate above
+    }
+    // enrolado can also reassign to themselves
+    recipOptions += `<option value="${session.id}">${session.nombre} (Yo)</option>`;
+    // And to their own sub-enrolados
+    const mySubs = enrolados.filter(e => e.enroladoPor === session.id);
+    mySubs.forEach(e => {
+      if (e.id === enroladoId) return;
+      if (subs.find(s => s.id === e.id)) return;
+      recipOptions += `<option value="${e.id}">${e.nombre} (C.C. ${e.cedula})</option>`;
+    });
+  }
+
+  const title = `🔄 Reasignar enrolados de ${target.nombre}`;
+
+  document.getElementById('reasignTitle').textContent = title;
+
+  const content = `
+    <div class="warning-box">
+      ⚠️ <strong>${target.nombre}</strong> tiene <strong>${subs.length}</strong> persona(s) enrolada(s). 
+      Puede reasignarlas a otro usuario antes de eliminar. También puede reasignar individualmente.
+    </div>
+
+    <div class="reassign-summary">
+      <strong>MODO 1:</strong> Reasignar todo el paquete a un solo usuario
+    </div>
+    <div class="form-group">
+      <label>Reasignar todos a:</label>
+      <select id="reasignAllTo">${recipOptions}</select>
+    </div>
+    <div style="text-align:right;margin-bottom:16px">
+      <button class="btn btn-amber" onclick="reasignAll('${enroladoId}')">🔄 Reasignar Todo (${subs.length} personas)</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--gray-200);margin:16px 0">
+
+    <div class="reassign-summary">
+      <strong>MODO 2:</strong> Reasignar uno a uno
+    </div>
+    <div class="reassign-list">
+      ${subs.map(s => `
+        <div class="reassign-item">
+          <div style="flex:1">
+            <div class="ri-name">${s.nombre}</div>
+            <div class="ri-cc">C.C. ${s.cedula} · ${s.barrio || ''}</div>
+          </div>
+          <select id="reasign_${s.id}">
+            ${recipOptions}
+          </select>
+        </div>
+      `).join('')}
+    </div>
+    <div style="text-align:right;margin-top:8px">
+      <button class="btn btn-primary" onclick="reasignIndividual('${enroladoId}')">🔄 Reasignar Seleccionados</button>
+    </div>
+  `;
+
+  document.getElementById('reasignContent').innerHTML = content;
+  openModal('modalReasignar');
+}
+
+function reasignAll(fromId) {
+  const toId = document.getElementById('reasignAllTo').value;
+  if (!toId) { toast('Seleccione un destinatario', 'error'); return; }
+
+  showConfirm('¿Reasignar TODOS los enrolados de este usuario?', () => {
+    const enrolados = getEnrolados();
+    let count = 0;
+    enrolados.forEach(e => {
+      if (e.enroladoPor === fromId) {
+        e.enroladoPor = toId;
+        count++;
+      }
+    });
+    setEnrolados(enrolados);
+    closeModal('modalReasignar');
+    toast(`${count} persona(s) reasignada(s) correctamente`);
+    renderApp();
+  });
+}
+
+function reasignIndividual(fromId) {
+  const enrolados = getEnrolados();
+  const subs = enrolados.filter(e => e.enroladoPor === fromId);
+  let count = 0;
+  let errors = 0;
+
+  subs.forEach(s => {
+    const sel = document.getElementById('reasign_' + s.id);
+    if (sel && sel.value) {
+      s.enroladoPor = sel.value;
+      count++;
+    } else {
+      errors++;
+    }
+  });
+
+  if (count === 0) {
+    toast('No se seleccionó ningún destinatario', 'error');
+    return;
+  }
+
+  setEnrolados(enrolados);
+  closeModal('modalReasignar');
+  toast(`${count} persona(s) reasignada(s)${errors > 0 ? '. ' + errors + ' sin destinatario.' : ''}`);
+  renderApp();
+}
+
+function getCountSubEnrolados(enroladoId) {
+  return getEnrolados().filter(e => e.enroladoPor === enroladoId).length;
+}
+
+/* ===========================
+   MENSAJES - ADMIN
+   =========================== */
+function renderMensajesAdmin(session) {
+  const allMsgs = getMessages().sort((a, b) => b.timestamp - a.timestamp);
+  const enrolados = getEnrolados();
+  const candidatos = getCandidatos();
+
+  // Mark messages to admin as read
+  let needSave = false;
+  allMsgs.forEach(m => { if (m.to === 'admin' && !m.read) { m.read = true; needSave = true; } });
+  if (needSave) setMessages(allMsgs);
+
+  // Build name map
+  const nameMap = {};
+  candidatos.forEach(c => { nameMap[c.id] = c.nombre; });
+  enrolados.forEach(e => { nameMap[e.id] = e.nombre; });
+  nameMap['admin'] = session.nombre;
+  nameMap['all'] = 'Todos los Enrolados';
+  nameMap['broadcast_all'] = 'Todos (Global)';
+
+  // Filter: tab
+  const msgTab = window._msgTab || 'todos';
+  let filtered = allMsgs;
+  if (msgTab === 'recibidos') filtered = allMsgs.filter(m => m.to === 'admin');
+  else if (msgTab === 'enviados') filtered = allMsgs.filter(m => m.from === 'admin');
+
+  // Recipient options for new message
+  const recipOptions = candidatos.map(c => `<option value="${c.id}">${c.nombre} (Candidato)</option>`).join('') +
+    enrolados.map(e => `<option value="${e.id}">${e.nombre} (C.C. ${e.cedula})</option>`).join('');
+
+  let msgsHTML = '';
+  if (filtered.length === 0) {
+    msgsHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>No hay mensajes</p></div>';
+  } else {
+    filtered.slice(0, 50).forEach(m => {
+      const isSent = m.from === 'admin';
+      const isBroadcast = m.type === 'broadcast';
+      const cls = isSent ? 'sent' : 'received';
+      const fromName = nameMap[m.from] || m.from;
+      const toName = nameMap[m.to] || m.to;
+      msgsHTML += `<div class="msg-bubble ${cls} ${isBroadcast ? 'broadcast' : ''}">
+        <div class="msg-from">${isSent ? 'Yo' : fromName} → ${isBroadcast ? '📢 ' + toName : toName}</div>
+        <div class="msg-body">${m.body}</div>
+        <div class="msg-time">${formatDate(m.timestamp)}</div>
+      </div>`;
+    });
+  }
+
+  return `
+    <div style="max-width:900px;margin:0 auto">
+      <div class="card mb-16" style="border:2px solid var(--blue-300)">
+        <div class="card-header" style="background:var(--blue-50)">
+          <h3>📨 Enviar Mensaje</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Destinatario</label>
+              <select id="msgAdminTo">
+                <option value="broadcast_all">📢 Todos los Enrolados (Global)</option>
+                ${recipOptions}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tipo</label>
+              <select id="msgAdminType">
+                <option value="broadcast">📢 Difusión (todos ven)</option>
+                <option value="private">🔒 Privado</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Mensaje</label>
+            <textarea id="msgAdminBody" rows="3" placeholder="Escriba su mensaje..." style="width:100%;padding:10px 14px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:14px;resize:vertical"></textarea>
+          </div>
+          <div style="text-align:right">
+            <button class="btn btn-primary" onclick="sendMsgAdmin()">Enviar Mensaje</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-bottom:16px">
+        <button class="tab-btn ${msgTab==='todos'?'active':''}" onclick="window._msgTab='todos';renderApp()">Todos</button>
+        <button class="tab-btn ${msgTab==='recibidos'?'active':''}" onclick="window._msgTab='recibidos';renderApp()">Recibidos</button>
+        <button class="tab-btn ${msgTab==='enviados'?'active':''}" onclick="window._msgTab='enviados';renderApp()">Enviados</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>💬 Historial de Mensajes (${filtered.length})</h3></div>
+        <div class="card-body" style="max-height:600px;overflow-y:auto">${msgsHTML}</div>
+      </div>
+    </div>
+  `;
+}
+
+function sendMsgAdmin() {
+  const to = document.getElementById('msgAdminTo').value;
+  const type = document.getElementById('msgAdminType').value;
+  const body = document.getElementById('msgAdminBody').value.trim();
+  if (!body) { toast('Escriba un mensaje', 'error'); return; }
+
+  const msgs = getMessages();
+  const session = getSession();
+
+  if (to === 'broadcast_all') {
+    // Send to all enrolados
+    const enrolados = getEnrolados();
+    enrolados.forEach(e => {
+      msgs.push({ id: uid(), from: 'admin', to: e.id, body, type: 'broadcast', timestamp: Date.now(), read: false });
+    });
+    // Also save one visible to admin
+    msgs.push({ id: uid(), from: 'admin', to: 'admin', body: '[DIFUSIÓN GLOBAL] ' + body, type: 'broadcast', timestamp: Date.now(), read: true });
+  } else {
+    msgs.push({ id: uid(), from: 'admin', to, body, type, timestamp: Date.now(), read: false });
+  }
+  setMessages(msgs);
+  document.getElementById('msgAdminBody').value = '';
+  toast('Mensaje enviado');
+  renderApp();
+}
+
+/* ===========================
+   MENSAJES - ENROLADO
+   =========================== */
+function renderMensajesEnrolado(session) {
+  const enrolados = getEnrolados();
+  const me = enrolados.find(e => e.id === session.id);
+  if (!me) return '<div class="empty-state"><div class="empty-icon">❌</div><p>Cuenta no encontrada</p></div>';
+
+  const allMsgs = getMessages().sort((a, b) => b.timestamp - a.timestamp);
+  const nameMap = {};
+  const candidatos = getCandidatos();
+  candidatos.forEach(c => { nameMap[c.id] = c.nombre; });
+  enrolados.forEach(e => { nameMap[e.id] = e.nombre; });
+  nameMap['admin'] = 'Administrador';
+
+  // Mark my messages as read
+  let needSave = false;
+  allMsgs.forEach(m => { if (m.to === me.id && !m.read) { m.read = true; needSave = true; } });
+  if (needSave) setMessages(allMsgs);
+
+  // My sub-enrolados for sending
+  const mySubs = enrolados.filter(e => e.enroladoPor === me.id);
+
+  const msgTab = window._msgEnrTab || 'todos';
+  let filtered = allMsgs;
+  if (msgTab === 'recibidos') filtered = allMsgs.filter(m => m.to === me.id);
+  else if (msgTab === 'enviados') filtered = allMsgs.filter(m => m.from === me.id);
+
+  const recipOptions = mySubs.map(e => `<option value="${e.id}">${e.nombre} (C.C. ${e.cedula})</option>`).join('');
+  const hasRecipients = mySubs.length > 0;
+
+  let msgsHTML = '';
+  if (filtered.length === 0) {
+    msgsHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>No hay mensajes</p></div>';
+  } else {
+    filtered.slice(0, 50).forEach(m => {
+      const isSent = m.from === me.id;
+      const isBroadcast = m.type === 'broadcast';
+      const cls = isSent ? 'sent' : 'received';
+      const fromName = nameMap[m.from] || 'Desconocido';
+      const toName = nameMap[m.to] || 'Desconocido';
+      msgsHTML += `<div class="msg-bubble ${cls} ${isBroadcast ? 'broadcast' : ''}">
+        <div class="msg-from">${isSent ? 'Yo' : fromName} ${isBroadcast ? '(📢 Difusión)' : ''}</div>
+        <div class="msg-body">${m.body}</div>
+        <div class="msg-time">${formatDate(m.timestamp)}</div>
+      </div>`;
+    });
+  }
+
+  return `
+    <div style="max-width:800px;margin:0 auto">
+      <div class="card mb-16" style="border:2px solid var(--blue-300)">
+        <div class="card-header" style="background:var(--blue-50)">
+          <h3>📨 Enviar Mensaje</h3>
+        </div>
+        <div class="card-body">
+          ${hasRecipients ? `
+            <div class="form-row">
+              <div class="form-group">
+                <label>Destinatario</label>
+                <select id="msgEnrTo">
+                  <option value="broadcast_mis">📢 Todos mis enrolados (${mySubs.length})</option>
+                  ${recipOptions}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Tipo</label>
+                <select id="msgEnrType">
+                  <option value="broadcast">📢 Difusión</option>
+                  <option value="private">🔒 Privado</option>
+                </select>
+              </div>
+            </div>
+          ` : `
+            <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px">No tienes enrolados aún. Puedes enviar un mensaje al administrador.</p>
+            <div class="form-group"><input type="hidden" id="msgEnrTo" value="admin"></div>
+          `}
+          <div class="form-group">
+            <label>Mensaje</label>
+            <textarea id="msgEnrBody" rows="3" placeholder="Escriba su mensaje..." style="width:100%;padding:10px 14px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:14px;resize:vertical"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            ${me.telefono ? `<a href="${waLink(me.telefono)}" target="_blank" class="wa-btn">📱 WhatsApp</a>` : ''}
+            <button class="btn btn-primary" onclick="sendMsgEnrolado()">Enviar Mensaje</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-bottom:16px">
+        <button class="tab-btn ${msgTab==='todos'?'active':''}" onclick="window._msgEnrTab='todos';renderApp()">Todos</button>
+        <button class="tab-btn ${msgTab==='recibidos'?'active':''}" onclick="window._msgEnrTab='recibidos';renderApp()">Recibidos</button>
+        <button class="tab-btn ${msgTab==='enviados'?'active':''}" onclick="window._msgEnrTab='enviados';renderApp()">Enviados</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3>💬 Mis Mensajes (${filtered.length})</h3></div>
+        <div class="card-body" style="max-height:500px;overflow-y:auto">${msgsHTML}</div>
+      </div>
+    </div>
+  `;
+}
+
+function sendMsgEnrolado() {
+  const session = getSession();
+  if (!session) return;
+  const to = document.getElementById('msgEnrTo').value;
+  const type = document.getElementById('msgEnrType') ? document.getElementById('msgEnrType').value : 'private';
+  const body = document.getElementById('msgEnrBody').value.trim();
+  if (!body) { toast('Escriba un mensaje', 'error'); return; }
+
+  const msgs = getMessages();
+
+  if (to === 'broadcast_mis') {
+    const enrolados = getEnrolados();
+    const mySubs = enrolados.filter(e => e.enroladoPor === session.id);
+    mySubs.forEach(e => {
+      msgs.push({ id: uid(), from: session.id, to: e.id, body, type: 'broadcast', timestamp: Date.now(), read: false });
+    });
+    msgs.push({ id: uid(), from: session.id, to: session.id, body: '[DIFUSIÓN] ' + body, type: 'broadcast', timestamp: Date.now(), read: true });
+  } else {
+    msgs.push({ id: uid(), from: session.id, to, body, type, timestamp: Date.now(), read: false });
+  }
+  setMessages(msgs);
+  document.getElementById('msgEnrBody').value = '';
+  toast('Mensaje enviado');
+  renderApp();
+}
+
+/* ===========================
+   LOAD DEMO DATA
+   =========================== */
+// === DEMO DATA - Auto-generated ===
+(function() {
+  if (localStorage.getItem('emp_demo_loaded_v2')) return;
+
+  var candidatos = [{"id": "cand_demo_001", "nombre": "Carlos Andres Mejia Ospina", "cedula": "79.854.321", "telefono": "3105551001", "comuna": "Comuna San Juan del Cordoba", "barrio": "Bella Vista", "direccion": "Cra 5 #12-34", "tags": ["Salud Publica", "Educacion de Calidad", "Empleo Juvenil", "Infraestructura Vial", "Seguridad Ciudadana", "Deporte y Recreacion", "Sostenibilidad Ambiental", "Atencion al Adulto Mayor", "Impulso al Comercio Local", "Tecnologia e Innovacion"]}];
+
+  var enrolados = [{"id": "enr_0002", "nombre": "Maria Fernanda Romero Sierra", "cedula": "92.132.130", "telefono": "3113733874", "password": "RW1wNjU3Nw==", "comuna": "Comuna Nuevo Horizonte", "barrio": "18 De Enero", "direccion": "Cra 11 N 10-85", "enroladoPor": "cand_demo_001", "fecha": 1716361379211, "candidatoId": "cand_demo_001"}, {"id": "enr_0003", "nombre": "Alejandro David Martinez Rojas", "cedula": "91.199.467", "telefono": "3108737015", "password": "RW1wNzU5Mw==", "comuna": "Comuna Cienaga Grande", "barrio": "Obrero Sur", "direccion": "Trans 21 N 92-34", "enroladoPor": "cand_demo_001", "fecha": 1703026113008, "candidatoId": "cand_demo_001"}, {"id": "enr_0004", "nombre": "Samuel David Salazar Quiroz", "cedula": "90.266.479", "telefono": "3103678644", "password": "RW1wNzYwNg==", "comuna": "Comuna Nuevo Horizonte", "barrio": "La Concepcion", "direccion": "Trans 16 # 69-58", "enroladoPor": "cand_demo_001", "fecha": 1714044318963, "candidatoId": "cand_demo_001"}, {"id": "enr_0005", "nombre": "Beatriz Adriana Rojas Aguilar", "cedula": "91.374.167", "telefono": "3128299750", "password": "RW1wMjQ4Ng==", "comuna": "Comuna San Juan del Cordoba", "barrio": "Nazareth", "direccion": "Cl 17 # 41-81", "enroladoPor": "cand_demo_001", "fecha": 1706609857128, "candidatoId": "cand_demo_001"}, {"id": "enr_0006", "nombre": "Sandra Milena Rios Palacios", "cedula": "82.256.742", "telefono": "3129753286", "password": "RW1wMDM5NQ==", "comuna": "Corregimiento Palmor", "barrio": "Uranio Tres", "direccion": "Trans 1 # 97-78", "enroladoPor": "cand_demo_001", "fecha": 1707519962896, "candidatoId": "cand_demo_001"}, {"id": "enr_0007", "nombre": "Luz Mireya Lopez Sanchez", "cedula": "84.619.208", "telefono": "3109161987", "password": "RW1wMTMxOQ==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Paraiso", "direccion": "Trans 1 No. 72-12", "enroladoPor": "cand_demo_001", "fecha": 1713365370107, "candidatoId": "cand_demo_001"}, {"id": "enr_0008", "nombre": "Carolina Andrea Ramirez Perez", "cedula": "81.878.645", "telefono": "3122677570", "password": "RW1wOTE1Ng==", "comuna": "Comuna Mar Caribe", "barrio": "Paris Abajo", "direccion": "Cl 35 # 49-61", "enroladoPor": "enr_0004", "fecha": 1712864068542, "candidatoId": "cand_demo_001"}, {"id": "enr_0009", "nombre": "Yair Alexander Castillo Jimenez", "cedula": "79.702.667", "telefono": "3128532510", "password": "RW1wMDYyOQ==", "comuna": "Comuna Cienaga Grande", "barrio": "Cordoba", "direccion": "Av 5 # 45-95", "enroladoPor": "enr_0007", "fecha": 1702084839399, "candidatoId": "cand_demo_001"}, {"id": "enr_0010", "nombre": "Leandro Jose Rios Palacios", "cedula": "82.774.541", "telefono": "3106452069", "password": "RW1wODA2Ng==", "comuna": "Corregimiento Palmor", "barrio": "Buena Vista", "direccion": "Cra 26 No. 23-41", "enroladoPor": "enr_0006", "fecha": 1700822873088, "candidatoId": "cand_demo_001"}, {"id": "enr_0011", "nombre": "Camilo Andres Martinez Rojas", "cedula": "80.767.653", "telefono": "3112187140", "password": "RW1wMTQyNA==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Paraiso", "direccion": "Cra 11 No. 10-59", "enroladoPor": "enr_0006", "fecha": 1714023940348, "candidatoId": "cand_demo_001"}, {"id": "enr_0012", "nombre": "Gustavo Adolfo Romero Sierra", "cedula": "80.693.853", "telefono": "3115015816", "password": "RW1wNTU4MQ==", "comuna": "Corregimiento Palmor", "barrio": "Aguas Vivas", "direccion": "Trans 6 # 18-86", "enroladoPor": "enr_0005", "fecha": 1708881824272, "candidatoId": "cand_demo_001"}, {"id": "enr_0013", "nombre": "Yair Alexander Aguilar Rios", "cedula": "89.367.309", "telefono": "3104037160", "password": "RW1wMTY0OQ==", "comuna": "Comuna San Juan del Cordoba", "barrio": "El Porvenir", "direccion": "Cra 19 N 61-89", "enroladoPor": "enr_0003", "fecha": 1704278201677, "candidatoId": "cand_demo_001"}, {"id": "enr_0014", "nombre": "Jennifer Tatiana Torres Castillo", "cedula": "88.261.548", "telefono": "3108892693", "password": "RW1wNTY1OQ==", "comuna": "Comuna San Juan del Cordoba", "barrio": "5 De Febrero", "direccion": "Cra 9 No. 24-23", "enroladoPor": "enr_0002", "fecha": 1711778589979, "candidatoId": "cand_demo_001"}, {"id": "enr_0015", "nombre": "Sebastian Camilo Sanchez Torres", "cedula": "80.194.749", "telefono": "3154514510", "password": "RW1wMzE5MQ==", "comuna": "Comuna Nuevo Horizonte", "barrio": "18 De Enero", "direccion": "Diag 36 No. 81-11", "enroladoPor": "enr_0003", "fecha": 1700480494664, "candidatoId": "cand_demo_001"}, {"id": "enr_0016", "nombre": "Leidy Johana Rodriguez Martinez", "cedula": "88.473.915", "telefono": "3115531597", "password": "RW1wMjE3OA==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Montecristo", "direccion": "Diag 40 # 40-30", "enroladoPor": "enr_0007", "fecha": 1703482238042, "candidatoId": "cand_demo_001"}, {"id": "enr_0017", "nombre": "Fernando Jose Echeverria Cotes", "cedula": "91.993.139", "telefono": "3153830468", "password": "RW1wMzg4Mg==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Paraiso", "direccion": "Cl 26 No. 45-18", "enroladoPor": "enr_0005", "fecha": 1705493800024, "candidatoId": "cand_demo_001"}, {"id": "enr_0018", "nombre": "Cristian Camilo Rojas Aguilar", "cedula": "87.139.211", "telefono": "3155484650", "password": "RW1wNDkxOA==", "comuna": "Comuna Nuevo Horizonte", "barrio": "La Concepcion", "direccion": "Cl 17 N 41-65", "enroladoPor": "enr_0016", "fecha": 1715117942772, "candidatoId": "cand_demo_001"}, {"id": "enr_0019", "nombre": "Ines Margarita Romero Sierra", "cedula": "88.619.416", "telefono": "3155151299", "password": "RW1wMjE0OQ==", "comuna": "Comuna San Juan del Cordoba", "barrio": "5 De Febrero", "direccion": "Cl 40 No. 61-80", "enroladoPor": "enr_0016", "fecha": 1703580822352, "candidatoId": "cand_demo_001"}, {"id": "enr_0020", "nombre": "Camilo Andres Navarro Bolanos", "cedula": "84.774.186", "telefono": "3107577991", "password": "RW1wNjA5Mg==", "comuna": "Corregimiento Palmor", "barrio": "Uranio Alto", "direccion": "Av 15 # 28-13", "enroladoPor": "enr_0012", "fecha": 1700198486416, "candidatoId": "cand_demo_001"}, {"id": "enr_0021", "nombre": "Lucia Fernanda Hernandez Garcia", "cedula": "79.868.981", "telefono": "3116432432", "password": "RW1wODY0NQ==", "comuna": "Comuna Cienaga Grande", "barrio": "San Juan", "direccion": "Cra 30 # 69-95", "enroladoPor": "enr_0015", "fecha": 1715166095949, "candidatoId": "cand_demo_001"}, {"id": "enr_0022", "nombre": "Lucia Fernanda Rios Palacios", "cedula": "87.869.353", "telefono": "3107659690", "password": "RW1wMjQ3Mg==", "comuna": "Comuna Cienaga Grande", "barrio": "El Carmen", "direccion": "Av 21 # 27-29", "enroladoPor": "enr_0016", "fecha": 1705288227800, "candidatoId": "cand_demo_001"}, {"id": "enr_0023", "nombre": "Andrea Paola Morales Ortiz", "cedula": "79.977.883", "telefono": "3157110655", "password": "RW1wMjM4OA==", "comuna": "Comuna Cienaga Grande", "barrio": "Obrero Sur", "direccion": "Trans 35 # 72-38", "enroladoPor": "enr_0010", "fecha": 1705467215542, "candidatoId": "cand_demo_001"}, {"id": "enr_0024", "nombre": "Luis Fernando Pena Bolivar", "cedula": "79.185.758", "telefono": "3152798769", "password": "RW1wMTIzNA==", "comuna": "Comuna Cienaga Grande", "barrio": "Elisa Celedon", "direccion": "Av 25 No. 63-42", "enroladoPor": "enr_0015", "fecha": 1703585915088, "candidatoId": "cand_demo_001"}, {"id": "enr_0025", "nombre": "Oscar Julian Rodriguez Martinez", "cedula": "86.229.584", "telefono": "3118232369", "password": "RW1wNjcxNg==", "comuna": "Comuna Nuevo Horizonte", "barrio": "18 De Enero", "direccion": "Cra 11 N 10-23", "enroladoPor": "enr_0015", "fecha": 1712995189859, "candidatoId": "cand_demo_001"}, {"id": "enr_0026", "nombre": "Claudia Elena Diaz Herrera", "cedula": "82.915.679", "telefono": "3115464564", "password": "RW1wNjA2MA==", "comuna": "Comuna San Juan del Cordoba", "barrio": "Jorge Eliécer Gaitan", "direccion": "Diag 32 # 65-56", "enroladoPor": "enr_0012", "fecha": 1715614719128, "candidatoId": "cand_demo_001"}, {"id": "enr_0027", "nombre": "Sandra Milena Martinez Rojas", "cedula": "87.430.972", "telefono": "3122138567", "password": "RW1wMjQ2Mw==", "comuna": "Corregimiento Palmor", "barrio": "San Fernando", "direccion": "Cra 32 No. 33-72", "enroladoPor": "enr_0015", "fecha": 1705206015111, "candidatoId": "cand_demo_001"}, {"id": "enr_0028", "nombre": "Yair Alexander Ortiz Vega", "cedula": "81.347.837", "telefono": "3157266840", "password": "RW1wNjY0Nw==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Montecristo", "direccion": "Cra 19 # 61-98", "enroladoPor": "enr_0012", "fecha": 1705339955011, "candidatoId": "cand_demo_001"}, {"id": "enr_0029", "nombre": "Oscar Julian Castillo Jimenez", "cedula": "87.336.223", "telefono": "3125022278", "password": "RW1wOTYxNw==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Paraiso", "direccion": "Av 38 No. 22-34", "enroladoPor": "enr_0017", "fecha": 1701272368870, "candidatoId": "cand_demo_001"}, {"id": "enr_0030", "nombre": "Juan Pablo Mendoza Luna", "cedula": "83.753.989", "telefono": "3152399311", "password": "RW1wNTQ0MQ==", "comuna": "Corregimiento Palmor", "barrio": "Pausedonia Alto", "direccion": "Cra 17 No. 24-18", "enroladoPor": "enr_0013", "fecha": 1706015992643, "candidatoId": "cand_demo_001"}, {"id": "enr_0031", "nombre": "Mercedes del Carmen Rodriguez Martinez", "cedula": "86.894.635", "telefono": "3156755348", "password": "RW1wODkzNg==", "comuna": "Comuna San Juan del Cordoba", "barrio": "La Floresta", "direccion": "Trans 7 # 90-37", "enroladoPor": "enr_0009", "fecha": 1709726581041, "candidatoId": "cand_demo_001"}, {"id": "enr_0032", "nombre": "Santiago Andres Rojas Aguilar", "cedula": "80.337.395", "telefono": "3109998068", "password": "RW1wMDIyNw==", "comuna": "Comuna Mar Caribe", "barrio": "Miramar", "direccion": "Trans 43 # 64-24", "enroladoPor": "enr_0019", "fecha": 1702338877621, "candidatoId": "cand_demo_001"}, {"id": "enr_0033", "nombre": "Daniel Esteban Bolivar Urrutia", "cedula": "82.579.805", "telefono": "3109951244", "password": "RW1wNTQwMA==", "comuna": "Comuna San Juan del Cordoba", "barrio": "Jorge Eliécer Gaitan", "direccion": "Diag 21 No. 13-21", "enroladoPor": "enr_0028", "fecha": 1713868124766, "candidatoId": "cand_demo_001"}, {"id": "enr_0034", "nombre": "Tatiana Marcela Aguilar Rios", "cedula": "94.193.581", "telefono": "3106244151", "password": "RW1wNjgzNg==", "comuna": "Comuna Mar Caribe", "barrio": "Central", "direccion": "Av 43 No. 80-14", "enroladoPor": "enr_0028", "fecha": 1701953462417, "candidatoId": "cand_demo_001"}, {"id": "enr_0035", "nombre": "Miguel Angel Salazar Quiroz", "cedula": "85.630.470", "telefono": "3159055216", "password": "RW1wMjU5NA==", "comuna": "Comuna Cienaga Grande", "barrio": "Puerto Nuevo", "direccion": "Diag 8 # 90-87", "enroladoPor": "enr_0023", "fecha": 1703433026356, "candidatoId": "cand_demo_001"}, {"id": "enr_0036", "nombre": "Oscar Julian Garcia Lopez", "cedula": "83.610.833", "telefono": "3107582244", "password": "RW1wNDQ0NA==", "comuna": "Corregimiento Palmor", "barrio": "El Vergel", "direccion": "Cl 26 N 45-86", "enroladoPor": "enr_0029", "fecha": 1716090203965, "candidatoId": "cand_demo_001"}, {"id": "enr_0037", "nombre": "Angela Maria Salazar Quiroz", "cedula": "93.651.595", "telefono": "3105266579", "password": "RW1wMzk4OQ==", "comuna": "Comuna Cienaga Grande", "barrio": "Obrero Sur", "direccion": "Cl 37 No. 39-62", "enroladoPor": "enr_0020", "fecha": 1704482431018, "candidatoId": "cand_demo_001"}, {"id": "enr_0038", "nombre": "Leandro Jose Navarro Bolanos", "cedula": "82.638.567", "telefono": "3112851993", "password": "RW1wOTA3Mg==", "comuna": "Comuna Cienaga Grande", "barrio": "San Juan", "direccion": "Trans 45 No. 93-20", "enroladoPor": "enr_0029", "fecha": 1707953271391, "candidatoId": "cand_demo_001"}, {"id": "enr_0039", "nombre": "Leidy Johana Diaz Herrera", "cedula": "81.544.200", "telefono": "3116627098", "password": "RW1wMjAzMA==", "comuna": "Comuna Nuevo Horizonte", "barrio": "Paraiso", "direccion": "Av 24 No. 28-41", "enroladoPor": "enr_0031", "fecha": 1706576309274, "candidatoId": "cand_demo_001"}, {"id": "enr_0040", "nombre": "Camila Alejandra Martinez Rojas", "cedula": "87.570.361", "telefono": "3116939496", "password": "RW1wNTA5OQ==", "comuna": "Comuna San Juan del Cordoba", "barrio": "Jorge Eliécer Gaitan", "direccion": "Av 41 No. 98-42", "enroladoPor": "enr_0027", "fecha": 1714846996739, "candidatoId": "cand_demo_001"}, {"id": "enr_0041", "nombre": "Fabian Alejandro Quiroz Echeverria", "cedula": "79.949.774", "telefono": "3154510882", "password": "RW1wODc5OQ==", "comuna": "Comuna Cienaga Grande", "barrio": "Cordoba", "direccion": "Diag 19 # 87-55", "enroladoPor": "enr_0022", "fecha": 1709530551910, "candidatoId": "cand_demo_001"}, {"id": "enr_0042", "nombre": "Mercedes del Carmen Salazar Quiroz", "cedula": "89.865.525", "telefono": "3123523579", "password": "RW1wODM1Mg==", "comuna": "Comuna San Juan del Cordoba", "barrio": "La Esperanza", "direccion": "Cl 17 N 41-47", "enroladoPor": "enr_0021", "fecha": 1703454152476, "candidatoId": "cand_demo_001"}, {"id": "enr_0043", "nombre": "Valentina Sofia Salazar Quiroz", "cedula": "90.788.866", "telefono": "3108449091", "password": "RW1wOTEyMA==", "comuna": "Comuna San Juan del Cordoba", "barrio": "El Minuto De Dios", "direccion": "Trans 21 # 92-18", "enroladoPor": "enr_0025", "fecha": 1715613940952, "candidatoId": "cand_demo_001"}, {"id": "enr_0044", "nombre": "Carolina Andrea Herrera Pena", "cedula": "88.604.218", "telefono": "3114065027", "password": "RW1wMzM5Ng==", "comuna": "Comuna Cienaga Grande", "barrio": "Cordoba", "direccion": "Trans 27 # 63-93", "enroladoPor": "enr_0039", "fecha": 1713310196570, "candidatoId": "cand_demo_001"}, {"id": "enr_0045", "nombre": "Angela Maria Rodriguez Martinez", "cedula": "90.657.760", "telefono": "3101750745", "password": "RW1wMTE4NA==", "comuna": "Comuna Nuevo Horizonte", "barrio": "18 De Enero", "direccion": "Cra 11 N 10-16", "enroladoPor": "enr_0039", "fecha": 1713931022307, "candidatoId": "cand_demo_001"}, {"id": "enr_0046", "nombre": "Natalia Marcela Hernandez Garcia", "cedula": "83.907.710", "telefono": "3114597928", "password": "RW1wOTU3MQ==", "comuna": "Corregimiento Palmor", "barrio": "La Paz", "direccion": "Cra 9 # 55-40", "enroladoPor": "enr_0034", "fecha": 1706824071339, "candidatoId": "cand_demo_001"}, {"id": "enr_0047", "nombre": "Andres Felipe Gonzalez Diaz", "cedula": "94.559.896", "telefono": "3107570723", "password": "RW1wNDI2Nw==", "comuna": "Comuna Cienaga Grande", "barrio": "Puerto Nuevo", "direccion": "Trans 21 N 92-13", "enroladoPor": "enr_0032", "fecha": 1713146144993, "candidatoId": "cand_demo_001"}, {"id": "enr_0048", "nombre": "Sandra Milena Pena Bolivar", "cedula": "83.167.229", "telefono": "3108974884", "password": "RW1wNTM5NQ==", "comuna": "Comuna Mar Caribe", "barrio": "Jardin", "direccion": "Diag 33 No. 22-99", "enroladoPor": "enr_0039", "fecha": 1713376306561, "candidatoId": "cand_demo_001"}, {"id": "enr_0049", "nombre": "Lucia Fernanda Rojas Aguilar", "cedula": "93.508.525", "telefono": "3115053750", "password": "RW1wNjMxOQ==", "comuna": "Comuna San Juan del Cordoba", "barrio": "Los Girasoles", "direccion": "Cra 6 # 21-65", "enroladoPor": "enr_0042", "fecha": 1709004675653, "candidatoId": "cand_demo_001"}, {"id": "enr_0050", "nombre": "David Santiago Rojas Aguilar", "cedula": "92.988.838", "telefono": "3114671449", "password": "RW1wMzUyNg==", "comuna": "Comuna Mar Caribe", "barrio": "La Victoria", "direccion": "Cl 7 No. 81-57", "enroladoPor": "enr_0043", "fecha": 1713378330554, "candidatoId": "cand_demo_001"}, {"id": "enr_0051", "nombre": "Sandra Milena Quiroz Echeverria", "cedula": "87.129.284", "telefono": "3109988049", "password": "RW1wOTMxMQ==", "comuna": "Corregimiento Palmor", "barrio": "California", "direccion": "Diag 5 # 91-13", "enroladoPor": "enr_0036", "fecha": 1708984030846, "candidatoId": "cand_demo_001"}];
+
+  var enroladoTags = {"enr_0002": ["empleo juvenil", "educacion de calidad", "impulso al comercio local", "seguridad ciudadana"], "enr_0003": ["empleo juvenil", "infraestructura vial", "deporte y recreacion", "salud publica", "sostenibilidad ambiental"], "enr_0004": ["educacion de calidad", "sostenibilidad ambiental", "seguridad ciudadana", "infraestructura vial"], "enr_0005": ["infraestructura vial", "salud publica", "deporte y recreacion"], "enr_0006": ["infraestructura vial", "empleo juvenil", "atencion al adulto mayor", "salud publica", "sostenibilidad ambiental"], "enr_0007": ["atencion al adulto mayor", "salud publica", "seguridad ciudadana", "tecnologia e innovacion"], "enr_0008": ["educacion de calidad", "atencion al adulto mayor"], "enr_0009": ["infraestructura vial", "educacion de calidad", "deporte y recreacion"], "enr_0010": ["infraestructura vial", "atencion al adulto mayor", "sostenibilidad ambiental", "educacion de calidad", "salud publica"], "enr_0011": ["educacion de calidad", "atencion al adulto mayor", "tecnologia e innovacion"], "enr_0012": ["infraestructura vial", "seguridad ciudadana", "tecnologia e innovacion"], "enr_0013": ["sostenibilidad ambiental", "impulso al comercio local"], "enr_0014": ["infraestructura vial", "deporte y recreacion"], "enr_0015": ["impulso al comercio local", "atencion al adulto mayor", "seguridad ciudadana", "sostenibilidad ambiental"], "enr_0016": ["sostenibilidad ambiental", "empleo juvenil", "salud publica"], "enr_0017": ["seguridad ciudadana", "empleo juvenil", "educacion de calidad"], "enr_0018": ["seguridad ciudadana", "empleo juvenil"], "enr_0019": ["educacion de calidad", "deporte y recreacion", "impulso al comercio local", "atencion al adulto mayor", "salud publica"], "enr_0020": ["atencion al adulto mayor", "tecnologia e innovacion", "infraestructura vial", "seguridad ciudadana", "impulso al comercio local"], "enr_0021": ["tecnologia e innovacion", "infraestructura vial", "sostenibilidad ambiental", "impulso al comercio local", "atencion al adulto mayor", "educacion de calidad", "seguridad ciudadana"], "enr_0022": ["impulso al comercio local", "sostenibilidad ambiental", "atencion al adulto mayor", "educacion de calidad", "deporte y recreacion", "infraestructura vial", "seguridad ciudadana"], "enr_0023": ["atencion al adulto mayor", "sostenibilidad ambiental", "salud publica", "educacion de calidad", "infraestructura vial", "deporte y recreacion"], "enr_0024": ["empleo juvenil", "impulso al comercio local", "salud publica", "infraestructura vial", "seguridad ciudadana"], "enr_0025": ["educacion de calidad", "salud publica", "impulso al comercio local", "tecnologia e innovacion", "sostenibilidad ambiental", "atencion al adulto mayor", "deporte y recreacion"], "enr_0026": ["infraestructura vial", "educacion de calidad", "seguridad ciudadana", "sostenibilidad ambiental", "deporte y recreacion", "atencion al adulto mayor"], "enr_0027": ["impulso al comercio local", "atencion al adulto mayor", "tecnologia e innovacion", "infraestructura vial", "deporte y recreacion", "seguridad ciudadana"], "enr_0028": ["impulso al comercio local", "infraestructura vial"], "enr_0029": ["impulso al comercio local", "deporte y recreacion", "tecnologia e innovacion", "atencion al adulto mayor", "infraestructura vial", "empleo juvenil", "seguridad ciudadana"], "enr_0030": ["salud publica", "tecnologia e innovacion", "seguridad ciudadana", "deporte y recreacion"], "enr_0031": ["seguridad ciudadana", "educacion de calidad", "infraestructura vial", "salud publica", "tecnologia e innovacion", "atencion al adulto mayor"], "enr_0032": ["sostenibilidad ambiental", "atencion al adulto mayor", "impulso al comercio local", "empleo juvenil"], "enr_0033": ["empleo juvenil", "seguridad ciudadana", "impulso al comercio local", "infraestructura vial"], "enr_0034": ["seguridad ciudadana", "salud publica", "empleo juvenil", "infraestructura vial", "tecnologia e innovacion", "sostenibilidad ambiental", "atencion al adulto mayor", "impulso al comercio local", "educacion de calidad"], "enr_0035": ["impulso al comercio local", "atencion al adulto mayor", "sostenibilidad ambiental", "salud publica"], "enr_0036": ["infraestructura vial", "educacion de calidad", "atencion al adulto mayor", "salud publica"], "enr_0037": ["seguridad ciudadana", "salud publica", "tecnologia e innovacion", "deporte y recreacion", "empleo juvenil", "atencion al adulto mayor", "infraestructura vial", "impulso al comercio local"], "enr_0038": ["empleo juvenil", "atencion al adulto mayor", "salud publica", "educacion de calidad", "seguridad ciudadana", "deporte y recreacion", "tecnologia e innovacion", "impulso al comercio local", "sostenibilidad ambiental"], "enr_0039": ["salud publica", "educacion de calidad", "infraestructura vial", "deporte y recreacion", "sostenibilidad ambiental", "empleo juvenil", "impulso al comercio local", "seguridad ciudadana"], "enr_0040": ["sostenibilidad ambiental", "infraestructura vial", "atencion al adulto mayor", "seguridad ciudadana", "educacion de calidad", "deporte y recreacion", "impulso al comercio local", "empleo juvenil"], "enr_0041": ["sostenibilidad ambiental", "deporte y recreacion", "seguridad ciudadana", "impulso al comercio local", "empleo juvenil"], "enr_0042": ["salud publica", "seguridad ciudadana", "atencion al adulto mayor", "tecnologia e innovacion", "impulso al comercio local", "empleo juvenil", "educacion de calidad", "sostenibilidad ambiental", "infraestructura vial"], "enr_0043": ["deporte y recreacion", "educacion de calidad", "sostenibilidad ambiental", "salud publica", "empleo juvenil", "seguridad ciudadana", "atencion al adulto mayor", "impulso al comercio local"], "enr_0044": ["salud publica", "tecnologia e innovacion"], "enr_0045": ["atencion al adulto mayor", "infraestructura vial", "deporte y recreacion", "salud publica"], "enr_0046": ["infraestructura vial", "deporte y recreacion"], "enr_0047": ["educacion de calidad"], "enr_0048": ["educacion de calidad", "tecnologia e innovacion", "deporte y recreacion", "seguridad ciudadana"], "enr_0049": ["infraestructura vial", "sostenibilidad ambiental", "deporte y recreacion", "impulso al comercio local"], "enr_0050": ["educacion de calidad", "sostenibilidad ambiental", "deporte y recreacion"], "enr_0051": ["tecnologia e innovacion"]};
+
+  localStorage.setItem('emp_candidatos', JSON.stringify(candidatos));
+  localStorage.setItem('emp_enrolados', JSON.stringify(enrolados));
+  localStorage.setItem('emp_enroladoTags', JSON.stringify(enroladoTags));
+  localStorage.setItem('emp_messages', JSON.stringify([]));
+  localStorage.setItem('emp_demo_loaded_v2', 'true');
+
+  console.log('Demo data loaded: ' + enrolados.length + ' enrolados, ' + candidatos.length + ' candidato');
+})();
+
+/* ===========================
+   INIT
+   =========================== */
+initData();
+renderApp();
+</script>
+</body>
+</html>
